@@ -451,6 +451,7 @@ let filteredLayer = null; // Global variable for the filtered layer
 // Function to populate the dropdown with owner names and add search functionality
 // Global variable to store the selected owners
 let selectedOwners = [];
+//let selectedOwnersforprediction = [];
  
 function populateOwnerDropdown(owners) {
     const ownerDropdownContainer = document.getElementById('ownerDropdownContainer');
