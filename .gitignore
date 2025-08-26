@@ -7,3 +7,11 @@ lulc
 transportation
 water
 proxy.js
+
+
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
