@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web GIS Map - Kottavala Village GIS</title>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-measure/dist/leaflet-measure.css" />
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css" />
+
+    <style>
+
+body {
+    height: 100%; /* Full height for body and html */
+    margin: 0;    /* Remove default margins */
+    padding: 0;   /* Remove default padding */
+}
+
+#container {
+    display: flex;
+    height: calc(100% - 60px); /* Full height minus navbar height */
+}
+        #map {
+            height: 600px;
+            width: 80%;
+        }
+
+        #container {
+            display: flex;
+        }
+        
+        #sidebar {
+            width: 20%;
+            background-color: #f4f4f4;
+            padding: 10px;
+        }
+
+        /* New Section for Owner Filter and Summary Table */
+        #owner-section {
+            margin-top: 20px;
+            background-color: #e0f7fa;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        /* Dropdown styles */
+        .dropdown {
+            margin-bottom: 15px;
+        }
+        
+        .dropbtn {
+            width: 100%;
+            padding: 10px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .dropdown-content {
+            display: none;
+            background-color: white;
+            min-width: 160px;
+            box-shadow: 0px 8px 16px rgba(0,0,0,0.2);
+            padding: 10px;
+            border: 1px solid #ccc;
+        }
+
+        /* Navbar styling */
+        .navbar {
+            width: 100%;
+            background-color: #139fc5;
+            padding: 15px;
+            text-align: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        /* Floating search box and table for owner filter */
+        #search-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            z-index: 1000;
+            background: white;
+            padding: 10px;
+            border: 1px solid black;
+            width: 300px;
+            max-height: 400px;
+            overflow-y: auto;
+            display: none;
+            box-shadow: 0px 8px 16px rgba(0,0,0,0.2);
+        }
+
+        #search-toggle {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            z-index: 1001;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px;
+            cursor: pointer;
+        }
+
+        /* Summary Table Styles */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+
+        th, td {
+            padding: 8px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        /* Display the latitude and longitude at the bottom */
+        #latlngDisplay {
+            position: fixed;
+            bottom: 10px;
+            left: 10px;
+            z-index: 1000;
+            background: white;
+            padding: 5px;
+            border: 1px solid black;
+        }
+
+        #suggestionList {
+            list-style-type: none;
+            margin: 0;
+            padding: 0;
+            border: 1px solid #ccc;
+            max-height: 150px;
+            overflow-y: auto;
+            position: absolute; /* Makes it appear below the search box */
+            width: 100%;
+            background-color: white;
+            z-index: 1000;
+        }
+
+        .search-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    justify-content: flex-end; /* Align buttons to the right */
+}
+
+#minimize-btn, #exit-btn {
+    background: #f0f0f0; /* Light background */
+    border: none;
+    font-size: 15px;
+    cursor: pointer;
+    padding: 5px 10px; /* Added padding for a better look */
+    margin-left: 10px; /* Space between buttons */
+    border-radius: 4px; /* Optional: Add rounded corners */
+    transition: background-color 0.3s ease; /* Smooth background transition */
+}
+
+#minimize-btn {
+    font-weight: bold;
+}
+
+#exit-btn {
+    color: red;
+    background: #ffcccc; /* Light red background for exit */
+}
+
+#minimize-btn:hover {
+    background-color: #e0e0e0; /* Hover effect for minimize */
+}
+
+#exit-btn:hover {
+    background-color: #ff9999; /* Hover effect for exit */
+}
+
+/* New CSS adjustments for better layout */
+#search-container {
+    display: none;
+    flex-direction: column;
+    max-height: 80vh; /* Adjust height to 80% of viewport height */
+    overflow-y: auto;
+    width: 300px;
+    padding: 10px;
+}
+
+#ownerDropdownContainer {
+    margin-bottom: 15px; /* Space between dropdown and summary table */
+    flex: 0 1 auto; /* Allow dropdown to grow but maintain its natural size */
+}
+
+#ownerSummaryContainer {
+    margin-bottom: 20px; /* Space between summary table and other sections */
+    flex: 1; /* Allows the table to take up remaining space */
+}
+
+#ownerChart {
+    height: 200px;
+    flex: 0 1 auto; /* Fix height for chart */
+    margin-bottom: 15px; /* Margin at the bottom */
+}
+
+#nearbyOwnersContainer {
+    flex: 0 1 auto; /* Fixed size for nearby owners container */
+    margin-bottom: 15px;
+}
+
+
+
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <div class="navbar">
+        Chinnipalem Village GIS
+    </div>
+
+    <div id="container">
+        <div id="sidebar">
+            <!-- Layer Controls Section -->
+            <div>
+                <h3>Layers</h3>
+                
+                <!-- Dropdown buttons for layers -->
+                <div class="dropdown">
+                    <button class="dropbtn">Cadastral Layers</button>
+                    <div id="cadastrial-layers" class="dropdown-content">
+                        <label>
+                            <input type="checkbox" id="show-survey-labels" checked>
+                            Show Survey Labels
+                        </label>
+                    </div>
+                </div>
+
+                <div class="dropdown">
+                    <button class="dropbtn">Electricity Layers</button>
+                    <div id="electricity-layers" class="dropdown-content"></div>
+                </div>
+
+                <div class="dropdown">
+                    <button class="dropbtn">Buildup Layers</button>
+                    <div id="buildup-layers" class="dropdown-content"></div>
+                </div>
+                
+                <div class="dropdown">
+                    <button class="dropbtn">Land Use Areas</button>
+                    <div id="lulc-layers" class="dropdown-content"></div>
+                </div>
+
+                <div class="dropdown">
+                    <button class="dropbtn">Transportation Roads</button>
+                    <div id="transportation-layers" class="dropdown-content"></div>
+                </div>
+
+                <div class="dropdown">
+                    <button class="dropbtn">Water</button>
+                    <div id="water-layers" class="dropdown-content">
+                        <!-- Add water-related layers here -->
+                    </div>
+                </div>
+
+                
+
+                
+
+                <div class="dropdown">
+                    <button class="dropbtn">Ortho Photo</button>
+                    <div id="ortho-layers" class="dropdown-content">
+                        <label>
+                            <input type="checkbox" id="toggle-ortho-layer">
+                            Show Ortho Photo
+                        </label>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+
+        <!-- Map Container -->
+        <div id="map"></div>
+
+        <div id="latlngDisplay">
+            Lat: 0, Lng: 0
+        </div>
+        
+        <!-- Floating search and table container -->
+        <button id="search-toggle">Select Your Properties!!</button>
+        <div id="search-container">
+            <div class="search-header">
+                <h3>Your Properties!!</h3>
+                <!-- Minimize and Exit buttons -->
+                <button id="minimize-btn">_</button>
+                <button id="exit-btn">X</button>
+            </div>
+            <div id="ownerDropdownContainer"></div>
+
+            <h3>Property Summary</h3>
+            <table id="ownerSummaryContainer">
+                <thead>
+                    <tr>
+                        <th>Property</th>
+                        <th>Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Dynamic content will be added here -->
+                </tbody>
+            </table>
+
+            <h3>Property Comparison</h3>
+            <canvas id="ownerChart" width="200" height="200"></canvas>
+
+            <h3>Nearby Owners</h3>
+            <table id="nearbyOwnersContainer">
+                <thead>
+                    <tr>
+                        <th>Owner</th>
+                        
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Rows will be dynamically added here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-measure/dist/leaflet-measure.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Include Turf.js from CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Turf.js/6.5.0/turf.min.js"></script>
+
+
+    <!-- External Script -->
+    <script src="scripts.js"></script>
+
+    <script>
+
+        document.getElementById("minimize-btn").addEventListener("click", function() {
+            const searchContainer = document.getElementById("search-container");
+            if (searchContainer.style.display === "none") {
+                searchContainer.style.display = "block";
+            } else {
+                searchContainer.style.display = "none";
+            }
+        });
+
+        // Exit button functionality (Close and Reload with delay)
+        document.getElementById("exit-btn").addEventListener("click", function() {
+            const searchContainer = document.getElementById("search-container");
+    
+    // Hide the search container first
+            searchContainer.style.display = "none";
+    
+    // Set a flag in sessionStorage to track that the container is closed
+            sessionStorage.setItem("searchContainerClosed", "true");
+    
+    // Reload the page after a small delay (100ms) to ensure the hiding happens first
+        setTimeout(function() {
+            location.reload();  // Reload the page
+        }, 100);  // 100 milliseconds = 0.1 second
+    });
+
+        // Check if the container was closed before page load
+        window.addEventListener("load", function() {
+            const searchContainer = document.getElementById("search-container");
+            
+            if (sessionStorage.getItem("searchContainerClosed") === "true") {
+                searchContainer.style.display = "none";  // Ensure it stays hidden after reload
+                sessionStorage.removeItem("searchContainerClosed");  // Clear the flag
+            }
+        });
+
+
+        // Toggle the search box visibility
+        document.getElementById('search-toggle').addEventListener('click', function() {
+            const searchContainer = document.getElementById('search-container');
+            if (searchContainer.style.display === 'none' || searchContainer.style.display === '') {
+                searchContainer.style.display = 'block';
+            } else {
+                searchContainer.style.display = 'none';
+            }
+        });
+
+        
+        // Define the WMS service URL for the GeoServer running on your EC2 instance
+// Define the WMS service URL for the GeoServer running on your EC2 instance
+// Define the WMS service URL for the GeoServer running on your EC2 instance
+// Define the image URL for the ortho image
+const orthoImageUrl = 'https://raw.githubusercontent.com/Yashitha-Reddy/orthophoto/main/chinnipallempng_transparent.png';
+
+// Define the bounds for the image overlay (adjust these coordinates to the image's actual bounds)
+const imageBounds = [[17.9368, 83.1845], [17.9694, 83.2073]]; // Update with accurate latitude and longitude
+
+// Initialize the orthoLayer variable
+let orthoLayer = null;
+
+function addOrthoLayer() {
+    if (!orthoLayer) {
+        console.log("Adding ortho layer...");
+
+        // Create an image overlay using the ortho image
+        orthoLayer = L.imageOverlay(orthoImageUrl, imageBounds, {
+            opacity: 1, // Adjust transparency if needed
+            attribution: "Ortho Image © GeoServer",
+        });
+
+        orthoLayer.addTo(map); // Add the layer to the map
+        console.log("Ortho layer added!");
+    } else {
+        console.log("Ortho layer already exists.");
+    }
+}
+
+function removeOrthoLayer() {
+    if (orthoLayer) {
+        map.removeLayer(orthoLayer); // Remove the ortho layer
+        orthoLayer = null;
+        console.log("Ortho layer removed.");
+    }
+}
+
+// Toggle ortho layer visibility on checkbox change
+document.getElementById('toggle-ortho-layer').addEventListener('change', function() {
+    if (this.checked) {
+        addOrthoLayer();
+    } else {
+        removeOrthoLayer();
+    }
+});
+
+
+
+
+    </script>
+</body>
+</html>
+
+
+
+
