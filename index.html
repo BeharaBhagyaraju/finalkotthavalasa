@@ -197,8 +197,30 @@
         justify-content: flex-end; /* Align buttons to the right */
       }
 
+
+      .predict-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;
+        justify-content: flex-end; /* Align buttons to the left */
+      }
+
+
       #minimize-btn,
       #exit-btn {
+        background: #f0f0f0; /* Light background */
+        border: none;
+        font-size: 15px;
+        cursor: pointer;
+        padding: 5px 10px; /* Added padding for a better look */
+        margin-left: 10px; /* Space between buttons */
+        border-radius: 4px; /* Optional: Add rounded corners */
+        transition: background-color 0.3s ease; /* Smooth background transition */
+      }
+
+      /* for prediction buttons */
+      #minimize-btn-predict,
+      #exit-btn-predict {
         background: #f0f0f0; /* Light background */
         border: none;
         font-size: 15px;
@@ -223,6 +245,24 @@
       }
 
       #exit-btn:hover {
+        background-color: #ff9999; /* Hover effect for exit */
+      }
+
+      /* for prediction buttons */
+      #minimize-btn-predict {
+        font-weight: bold;
+      }
+
+      #exit-btn-predict {
+        color: red;
+        background: #ffcccc; /* Light red background for exit */
+      }
+
+      #minimize-btn-predict:hover {
+        background-color: #e0e0e0; /* Hover effect for minimize */
+      }
+
+      #exit-btn-predict:hover {
         background-color: #ff9999; /* Hover effect for exit */
       }
 
@@ -251,7 +291,17 @@
         flex: 0 1 auto; /* Allow dropdown to grow but maintain its natural size */
       }
 
+      #predictAreaDropdownContainer {
+        margin-bottom: 15px; /* Space between dropdown and summary table */
+        flex: 0 1 auto; /* Allow dropdown to grow but maintain its natural size */
+      }
+
       #ownerSummaryContainer {
+        margin-bottom: 20px; /* Space between summary table and other sections */
+        flex: 1; /* Allows the table to take up remaining space */
+      }
+
+      #predictOwnerSummaryContainer {
         margin-bottom: 20px; /* Space between summary table and other sections */
         flex: 1; /* Allows the table to take up remaining space */
       }
@@ -261,6 +311,14 @@
         flex: 0 1 auto; /* Fix height for chart */
         margin-bottom: 15px; /* Margin at the bottom */
       }
+
+      #predictOwnerChart {
+        height: 200px;
+        flex: 0 1 auto; /* Fix height for chart */
+        margin-bottom: 15px; /* Margin at the bottom */
+      }
+
+
 
       #nearbyOwnersContainer {
         flex: 0 1 auto; /* Fixed size for nearby owners container */
@@ -378,11 +436,11 @@
       <!-- ............................................................................................................... -->
       <button id="predict-toggle">predict the data for the 25 years</button>
       <div id="predict-container">
-        <div class="search-header">
+        <div class="predict-header">
           <h3>Select your property</h3>
           <!-- Minimize and Exit buttons -->
-          <button id="minimize-btn">_</button>
-          <button id="exit-btn">X</button>
+          <button id="minimize-btn-predict">_</button>
+          <button id="exit-btn-predict">X</button>
         </div>
         <div id="predictAreaDropdownContainer"></div>
 
@@ -400,7 +458,7 @@
         </table>
 
         <h3>Property Comparison</h3>
-        <canvas id="ownerChart" width="200" height="200"></canvas>
+        <canvas id="predictOwnerChart" width="200" height="200"></canvas>
 
         <h3>Nearby Owners</h3>
         <table id="nearbyOwnersContainer">
@@ -483,7 +541,7 @@
 
       // for the prediction
       document
-        .getElementById("minimize-btn")
+        .getElementById("minimize-btn-predict")
         .addEventListener("click", function () {
           const predictContainer = document.getElementById("predict-container");
           if (predictContainer.style.display === "none") {
@@ -495,7 +553,7 @@
 
       // Exit button functionality (Close and Reload with delay)
       document
-        .getElementById("exit-btn")
+        .getElementById("exit-btn-predict")
         .addEventListener("click", function () {
           const predictContainer = document.getElementById("predict-container");
 

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Prediction UI Demo</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+    }
+
+    #predict-toggle {
+      position: fixed;
+      bottom: 10px;
+      left: 10px;
+      z-index: 1001;
+      background: #4CAF50;
+      color: white;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    #predict-container {
+      position: fixed;
+      bottom: 10px;
+      left: calc(20% + 20px);
+      z-index: 1000;
+      background: white;
+      padding: 10px;
+      border: 1px solid black;
+      width: 350px;
+      max-height: 500px;
+      overflow-y: auto;
+      display: none;
+      box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    .search-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .search-header h3 {
+      margin: 0;
+    }
+
+    .search-header button {
+      background: none;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 10px 0;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 6px;
+    }
+
+    th {
+      background: #f4f4f4;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Prediction UI -->
+<button id="predict-toggle">Predict Data (25 Years)</button>
+<div id="predict-container">
+  <div class="search-header">
+    <h3>Select your property</h3>
+    <div>
+      <button id="minimize-btn">_</button>
+      <button id="exit-btn">X</button>
+    </div>
+  </div>
+
+  <div id="predictAreaDropdownContainer"></div>
+
+  <h3>Property Summary</h3>
+  <table id="predictOwnerSummaryContainer">
+    <thead>
+      <tr>
+        <th>Property</th>
+        <th>Value</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <h3>Property Comparison</h3>
+  <canvas id="ownerChart" width="200" height="200"></canvas>
+
+  <h3>Nearby Owners</h3>
+  <table id="nearbyOwnersContainer">
+    <thead>
+      <tr><th>Owner</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<script>
+  // Dummy data
+  const properties = [
+    {
+      name: "Green Villa",
+      value: "$250,000",
+      size: "2000 sq.ft",
+      prediction: [250, 270, 290, 310, 340],
+      nearbyOwners: ["Alice", "Bob", "Charlie"]
+    },
+    {
+      name: "Sunset Apartments",
+      value: "$180,000",
+      size: "1200 sq.ft",
+      prediction: [180, 190, 210, 230, 260],
+      nearbyOwners: ["David", "Eva", "Frank"]
+    }
+  ];
+
+  const predictToggle = document.getElementById("predict-toggle");
+  const predictContainer = document.getElementById("predict-container");
+  const exitBtn = document.getElementById("exit-btn");
+  const minimizeBtn = document.getElementById("minimize-btn");
+  const dropdownContainer = document.getElementById("predictAreaDropdownContainer");
+  const summaryTableBody = document.querySelector("#predictOwnerSummaryContainer tbody");
+  const nearbyOwnersBody = document.querySelector("#nearbyOwnersContainer tbody");
+
+  let chart;
+
+  // Toggle UI
+  predictToggle.addEventListener("click", () => {
+    predictContainer.style.display = "block";
+  });
+
+  exitBtn.addEventListener("click", () => {
+    predictContainer.style.display = "none";
+  });
+
+  minimizeBtn.addEventListener("click", () => {
+    predictContainer.style.display =
+      predictContainer.style.display === "none" ? "block" : "none";
+  });
+
+  // Create Dropdown
+  const select = document.createElement("select");
+  select.innerHTML = `<option value="">-- Select a property --</option>`;
+  properties.forEach((p, idx) => {
+    const option = document.createElement("option");
+    option.value = idx;
+    option.textContent = p.name;
+    select.appendChild(option);
+  });
+  dropdownContainer.appendChild(select);
+
+  // On property change
+  select.addEventListener("change", (e) => {
+    const idx = e.target.value;
+    if (idx === "") return;
+    const property = properties[idx];
+
+    // Fill summary table
+    summaryTableBody.innerHTML = `
+      <tr><td>Name</td><td>${property.name}</td></tr>
+      <tr><td>Value</td><td>${property.value}</td></tr>
+      <tr><td>Size</td><td>${property.size}</td></tr>
+    `;
+
+    // Nearby owners
+    nearbyOwnersBody.innerHTML = "";
+    property.nearbyOwners.forEach(owner => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${owner}</td>`;
+      nearbyOwnersBody.appendChild(tr);
+    });
+
+    // Chart
+    const ctx = document.getElementById("ownerChart").getContext("2d");
+    if (chart) chart.destroy();
+    chart = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: ["2026", "2027", "2028", "2029", "2030"],
+        datasets: [{
+          label: "Prediction Value ($ in K)",
+          data: property.prediction,
+          borderColor: "blue",
+          fill: false
+        }]
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
