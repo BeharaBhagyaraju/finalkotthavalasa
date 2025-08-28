@@ -644,176 +644,190 @@ initializeHissaMapDropdown();
 }
 
 // --- Dummy Data ---
-const dummyOwners = [
-  {
-    name: "John Doe",
-    lands: [
-      {
-        id: "land1",
-        name: "Farm Plot A",
-        predictions: generatePredictions(10000),
-      },
-      {
-        id: "land2",
-        name: "City Land",
-        predictions: generatePredictions(20000),
-      },
-    ],
-  },
-  {
-    name: "Jane Smith",
-    lands: [
-      {
-        id: "land3",
-        name: "Lakeside Land",
-        predictions: generatePredictions(15000),
-      },
-      {
-        id: "land4",
-        name: "Hilltop Farm",
-        predictions: generatePredictions(18000),
-      },
-    ],
-  },
-  {
-    name: "Michael Johnson",
-    lands: [
-      {
-        id: "land5",
-        name: "Riverside Plot",
-        predictions: generatePredictions(12000),
-      },
-      {
-        id: "land6",
-        name: "Urban Commercial Lot",
-        predictions: generatePredictions(30000),
-      },
-    ],
-  },
-  {
-    name: "Emily Davis",
-    lands: [
-      {
-        id: "land7",
-        name: "Countryside Villa",
-        predictions: generatePredictions(25000),
-      },
-      {
-        id: "land8",
-        name: "Greenfield Farm",
-        predictions: generatePredictions(14000),
-      },
-      {
-        id: "land9",
-        name: "City Apartment Complex",
-        predictions: generatePredictions(40000),
-      },
-    ],
-  },
-  {
-    name: "Robert Wilson",
-    lands: [
-      {
-        id: "land10",
-        name: "Downtown Office Space",
-        predictions: generatePredictions(50000),
-      },
-      {
-        id: "land11",
-        name: "Suburban House",
-        predictions: generatePredictions(22000),
-      },
-    ],
-  },
-  {
-    name: "John",
-    lands: [
-      {
-        id: "land1",
-        name: "Farm Plot A",
-        predictions: generatePredictions(10000),
-      },
-      {
-        id: "land2",
-        name: "City Land",
-        predictions: generatePredictions(20000),
-      },
-    ],
-  },
-  {
-    name: "Jane",
-    lands: [
-      {
-        id: "land3",
-        name: "Lakeside Land",
-        predictions: generatePredictions(15000),
-      },
-      {
-        id: "land4",
-        name: "Hilltop Farm",
-        predictions: generatePredictions(18000),
-      },
-    ],
-  },
-  {
-    name: "Johnson",
-    lands: [
-      {
-        id: "land5",
-        name: "Riverside Plot",
-        predictions: generatePredictions(12000),
-      },
-      {
-        id: "land6",
-        name: "Urban Commercial Lot",
-        predictions: generatePredictions(30000),
-      },
-    ],
-  },
-  {
-    name: "Davis",
-    lands: [
-      {
-        id: "land7",
-        name: "Countryside Villa",
-        predictions: generatePredictions(25000),
-      },
-      {
-        id: "land8",
-        name: "Greenfield Farm",
-        predictions: generatePredictions(14000),
-      },
-      {
-        id: "land9",
-        name: "City Apartment Complex",
-        predictions: generatePredictions(40000),
-      },
-    ],
-  },
-  {
-    name: "Robert",
-    lands: [
-      {
-        id: "land10",
-        name: "Downtown Office Space",
-        predictions: generatePredictions(50000),
-      },
-      {
-        id: "land11",
-        name: "Suburban House",
-        predictions: generatePredictions(22000),
-      },
-    ],
-  },
-];
+// const dummyOwners = [
+//   {
+//     name: "John Doe",
+//     lands: [
+//       {
+//         id: "land1",
+//         name: "Farm Plot A",
+//         predictions: generatePredictions(10000),
+//       },
+//       {
+//         id: "land2",
+//         name: "City Land",
+//         predictions: generatePredictions(20000),
+//       },
+//     ],
+//   },
+//   {
+//     name: "Jane Smith",
+//     lands: [
+//       {
+//         id: "land3",
+//         name: "Lakeside Land",
+//         predictions: generatePredictions(15000),
+//       },
+//       {
+//         id: "land4",
+//         name: "Hilltop Farm",
+//         predictions: generatePredictions(18000),
+//       },
+//     ],
+//   },
+//   {
+//     name: "Michael Johnson",
+//     lands: [
+//       {
+//         id: "land5",
+//         name: "Riverside Plot",
+//         predictions: generatePredictions(12000),
+//       },
+//       {
+//         id: "land6",
+//         name: "Urban Commercial Lot",
+//         predictions: generatePredictions(30000),
+//       },
+//     ],
+//   },
+//   {
+//     name: "Emily Davis",
+//     lands: [
+//       {
+//         id: "land7",
+//         name: "Countryside Villa",
+//         predictions: generatePredictions(25000),
+//       },
+//       {
+//         id: "land8",
+//         name: "Greenfield Farm",
+//         predictions: generatePredictions(14000),
+//       },
+//       {
+//         id: "land9",
+//         name: "City Apartment Complex",
+//         predictions: generatePredictions(40000),
+//       },
+//     ],
+//   },
+//   {
+//     name: "Robert Wilson",
+//     lands: [
+//       {
+//         id: "land10",
+//         name: "Downtown Office Space",
+//         predictions: generatePredictions(50000),
+//       },
+//       {
+//         id: "land11",
+//         name: "Suburban House",
+//         predictions: generatePredictions(22000),
+//       },
+//     ],
+//   },
+//   {
+//     name: "John",
+//     lands: [
+//       {
+//         id: "land1",
+//         name: "Farm Plot A",
+//         predictions: generatePredictions(10000),
+//       },
+//       {
+//         id: "land2",
+//         name: "City Land",
+//         predictions: generatePredictions(20000),
+//       },
+//     ],
+//   },
+//   {
+//     name: "Jane",
+//     lands: [
+//       {
+//         id: "land3",
+//         name: "Lakeside Land",
+//         predictions: generatePredictions(15000),
+//       },
+//       {
+//         id: "land4",
+//         name: "Hilltop Farm",
+//         predictions: generatePredictions(18000),
+//       },
+//     ],
+//   },
+//   {
+//     name: "Johnson",
+//     lands: [
+//       {
+//         id: "land5",
+//         name: "Riverside Plot",
+//         predictions: generatePredictions(12000),
+//       },
+//       {
+//         id: "land6",
+//         name: "Urban Commercial Lot",
+//         predictions: generatePredictions(30000),
+//       },
+//     ],
+//   },
+//   {
+//     name: "Davis",
+//     lands: [
+//       {
+//         id: "land7",
+//         name: "Countryside Villa",
+//         predictions: generatePredictions(25000),
+//       },
+//       {
+//         id: "land8",
+//         name: "Greenfield Farm",
+//         predictions: generatePredictions(14000),
+//       },
+//       {
+//         id: "land9",
+//         name: "City Apartment Complex",
+//         predictions: generatePredictions(40000),
+//       },
+//     ],
+//   },
+//   {
+//     name: "Robert",
+//     lands: [
+//       {
+//         id: "land10",
+//         name: "Downtown Office Space",
+//         predictions: generatePredictions(50000),
+//       },
+//       {
+//         id: "land11",
+//         name: "Suburban House",
+//         predictions: generatePredictions(22000),
+//       },
+//     ],
+//   },
+// ];
 
-function generatePredictions(base) {
-  const predictions = {};
-  for (let year = 2025; year <= 2050; year++) {
-    predictions[year] = Math.round(base + (year - 2025) * 500);
-  }
-  return predictions;
-}
+// function generatePredictions(base) {
+//   const predictions = {};
+//   for (let year = 2025; year <= 2050; year++) {
+//     predictions[year] = Math.round(base + (year - 2025) * 500);
+//   }
+//   return predictions;
+// }
+
+
+let geojsonData1;
+
+fetch('./prediction/Hissa_Map_with_RoadFocused_forecasts_new.geojson')
+  .then(response => response.json())
+  .then(data => {
+    geojsonData1 = data;
+    populatePredictDropdown(); // call your function after loading
+  })
+  .catch(err => console.error('Error loading GeoJSON:', err));
+
+
+
 
 // --- Prediction UI Logic ---
 let predictSelectedOwner = null;
@@ -881,17 +895,22 @@ function populatePredictDropdown() {
   // Function to update suggestions
   function updateSuggestions(term) {
     suggestionList.innerHTML = "";
-    const filtered = dummyOwners.filter((o) =>
-      o.name.toLowerCase().includes(term.toLowerCase())
+    // Get unique owners from geojsonData
+    const allOwners = [
+      ...new Set(geojsonData1.features.map((f) => f.properties.Owner)),
+    ];
+
+    // Filter owners based on search term
+    const filtered = allOwners.filter((o) =>
+      o.toLowerCase().includes(term.toLowerCase())
     );
     filtered.forEach((owner) => {
       const li = document.createElement("li");
-      li.textContent = owner.name;
-      li.style.cursor = "pointer";
+      li.textContent = owner; // owner is just a string now, not an object
       li.addEventListener("click", () => {
-        selectedOwner = owner;
-        searchBox.value = owner.name;
-        suggestionList.style.display = "none"; // hide after selection
+        predictSelectedOwner = owner;
+        searchBox.value = owner;
+        suggestionList.style.display = "none";
         closeButton.style.display = "none";
         openButton.style.display = "inline-block";
         populatePredictLandDropdown(owner);
@@ -909,7 +928,6 @@ function populatePredictDropdown() {
   updateSuggestions("");
 }
 
-
 function populatePredictLandDropdown(owner) {
   const container = document.getElementById("predictAreaDropdownContainer");
 
@@ -926,16 +944,20 @@ function populatePredictLandDropdown(owner) {
   defaultOption.selected = true;
   landSelect.appendChild(defaultOption);
 
-  owner.lands.forEach((land) => {
+  const ownerLands = geojsonData1.features.filter(
+    (f) => f.properties.Owner === owner
+  );
+
+  ownerLands.forEach((f, index) => {
     const option = document.createElement("option");
-    option.value = land.id;
-    option.textContent = land.name;
+    option.value = index; // use index to find feature later
+    option.textContent = `${f.properties.Hissa_No} - ${f.properties.Layer}`;
     landSelect.appendChild(option);
   });
 
   landSelect.addEventListener("change", () => {
-    selectedLand = owner.lands.find((l) => l.id === landSelect.value);
-    renderPredictChart(selectedLand);
+    predictSelectedLand = ownerLands[landSelect.value]; // get selected feature
+    renderPredictChart(predictSelectedLand);
   });
 
   container.appendChild(landSelect);
@@ -945,8 +967,10 @@ function renderPredictChart(predictSelectedLand) {
   const ctx = document.getElementById("predictOwnerChart").getContext("2d");
   if (predictchartInstance) predictchartInstance.destroy();
 
-  const years = Object.keys(predictSelectedLand.predictions);
-  const prices = Object.values(predictSelectedLand.predictions);
+  const years = predictSelectedLand.properties.yearly_data.map((d) => d.year);
+  const prices = predictSelectedLand.properties.yearly_data.map(
+    (d) => d.rate_per_sq_m
+  );
 
   predictchartInstance = new Chart(ctx, {
     type: "bar",
@@ -989,12 +1013,17 @@ function showPredictComparisonTable(predictSelectedLand, year, price) {
   header.innerHTML = "<th>Year</th><th>Price</th>";
   table.appendChild(header);
 
-  const row2025 = document.createElement("tr");
-  row2025.innerHTML = `<td>2025</td><td>${predictSelectedLand.predictions[2025]}</td>`;
+  const data2025 = predictSelectedLand.properties.yearly_data.find(
+    (d) => d.year === 2025
+  );
+  row2025.innerHTML = `<td>2025</td><td>${data2025.rate_per_sq_m}</td>`;
+
   table.appendChild(row2025);
 
-  const rowSelected = document.createElement("tr");
-  rowSelected.innerHTML = `<td>${year}</td><td>${price}</td>`;
+  const selectedData = predictSelectedLand.properties.yearly_data.find(
+    (d) => d.year === year
+  );
+  rowSelected.innerHTML = `<td>${year}</td><td>${selectedData.rate_per_sq_m}</td>`;
   table.appendChild(rowSelected);
 
   container.appendChild(table);
@@ -1002,9 +1031,6 @@ function showPredictComparisonTable(predictSelectedLand, year, price) {
 
 // --- Init ---
 populatePredictDropdown();
-
-
-
 
 // Function to display the summary table of properties and the total area for the selected owner
 // Function to update the summary table for multiple owners with selected owner names
