@@ -641,7 +641,19 @@ initializeHissaMapDropdown();
 //.........................................................................
 //.........................................................................
 //.........................................................................
+const ownerColors = [
+  "#000000",
+  "#ADD8E6",
+  "#00008B",
+  "#006400",
+  "#90EE90",
+  "#FFC0CB",
+  "#800080",
+];
+let nearbyOwnerLayers = [];
 
+// Global array to keep track of permanently highlighted layers
+let highlightedNearbyOwnerLayers = [];
 
 let geojsonData = null;
 
@@ -975,10 +987,7 @@ function renderOwnerComparisonChart(ownerArea, othersArea) {
 
 // Function to display the owner names and areas near the selected owner
 // Global array to keep track of nearby owner layers
-let nearbyOwnerLayers = [];
 
-// Global array to keep track of permanently highlighted layers
-let highlightedNearbyOwnerLayers = [];
 
 // Function to display the owner names near the selected owner
 function displayNearbyOwnersTable(nearbyFeatures) {
@@ -1087,15 +1096,6 @@ function getNearbyParcels(selectedOwnerFeatures) {
 
 // Update filterByOwner to also find nearby owners
 // Array of colors for multiple owners
-const ownerColors = [
-  "#000000",
-  "#ADD8E6",
-  "#00008B",
-  "#006400",
-  "#90EE90",
-  "#FFC0CB",
-  "#800080",
-];
 
 // Function to filter and display data for multiple owners
 function filterByOwners(ownersArray) {
