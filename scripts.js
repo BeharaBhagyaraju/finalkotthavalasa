@@ -642,21 +642,80 @@ initializeHissaMapDropdown();
 {/* <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> */}
 
   // --- Dummy Data ---
-  const dummyOwners = [
-    {
-      name: "John Doe",
-      lands: [
-        { id: "land1", name: "Farm Plot A", predictions: generatePredictions(10000) },
-        { id: "land2", name: "City Land", predictions: generatePredictions(20000) }
-      ]
-    },
-    {
-      name: "Jane Smith",
-      lands: [
-        { id: "land3", name: "Lakeside Land", predictions: generatePredictions(15000) }
-      ]
-    }
-  ];
+const dummyOwners = [
+  {
+    name: "John Doe",
+    lands: [
+      { id: "land1", name: "Farm Plot A", predictions: generatePredictions(10000) },
+      { id: "land2", name: "City Land", predictions: generatePredictions(20000) }
+    ]
+  },
+  {
+    name: "Jane Smith",
+    lands: [
+      { id: "land3", name: "Lakeside Land", predictions: generatePredictions(15000) },
+      { id: "land4", name: "Hilltop Farm", predictions: generatePredictions(18000) }
+    ]
+  },
+  {
+    name: "Michael Johnson",
+    lands: [
+      { id: "land5", name: "Riverside Plot", predictions: generatePredictions(12000) },
+      { id: "land6", name: "Urban Commercial Lot", predictions: generatePredictions(30000) }
+    ]
+  },
+  {
+    name: "Emily Davis",
+    lands: [
+      { id: "land7", name: "Countryside Villa", predictions: generatePredictions(25000) },
+      { id: "land8", name: "Greenfield Farm", predictions: generatePredictions(14000) },
+      { id: "land9", name: "City Apartment Complex", predictions: generatePredictions(40000) }
+    ]
+  },
+  {
+    name: "Robert Wilson",
+    lands: [
+      { id: "land10", name: "Downtown Office Space", predictions: generatePredictions(50000) },
+      { id: "land11", name: "Suburban House", predictions: generatePredictions(22000) }
+    ]
+  },
+  {
+    name: "John",
+    lands: [
+      { id: "land1", name: "Farm Plot A", predictions: generatePredictions(10000) },
+      { id: "land2", name: "City Land", predictions: generatePredictions(20000) }
+    ]
+  },
+  {
+    name: "Jane",
+    lands: [
+      { id: "land3", name: "Lakeside Land", predictions: generatePredictions(15000) },
+      { id: "land4", name: "Hilltop Farm", predictions: generatePredictions(18000) }
+    ]
+  },
+  {
+    name: "Johnson",
+    lands: [
+      { id: "land5", name: "Riverside Plot", predictions: generatePredictions(12000) },
+      { id: "land6", name: "Urban Commercial Lot", predictions: generatePredictions(30000) }
+    ]
+  },
+  {
+    name: "Davis",
+    lands: [
+      { id: "land7", name: "Countryside Villa", predictions: generatePredictions(25000) },
+      { id: "land8", name: "Greenfield Farm", predictions: generatePredictions(14000) },
+      { id: "land9", name: "City Apartment Complex", predictions: generatePredictions(40000) }
+    ]
+  },
+  {
+    name: "Robert",
+    lands: [
+      { id: "land10", name: "Downtown Office Space", predictions: generatePredictions(50000) },
+      { id: "land11", name: "Suburban House", predictions: generatePredictions(22000) }
+    ]
+  }
+];
 
   function generatePredictions(base) {
     const predictions = {};
@@ -682,29 +741,35 @@ initializeHissaMapDropdown();
     container.appendChild(searchBox);
 
     // Suggestion list
-    const suggestionList = document.createElement("ul");
-    container.appendChild(suggestionList);
+   const suggestionList = document.createElement("ul");
+   suggestionList.id = "predictSuggestionList"; // set ID so CSS applies
+   container.appendChild(suggestionList);
 
-    searchBox.addEventListener("input", () => {
-      const term = searchBox.value.toLowerCase();
-      suggestionList.innerHTML = "";
-
-      const filtered = dummyOwners.filter(o => o.name.toLowerCase().includes(term));
-
-      filtered.forEach(owner => {
-        const li = document.createElement("li");
-        li.textContent = owner.name;
-        li.style.cursor = "pointer";
-        li.addEventListener("click", () => {
-          selectedOwner = owner;
-          searchBox.value = owner.name;
-          suggestionList.innerHTML = "";
-          populateLandDropdown(owner);
-        });
-        suggestionList.appendChild(li);
+     function updateSuggestions(term) {
+    suggestionList.innerHTML = "";
+    const filtered = dummyOwners.filter(o => o.name.toLowerCase().includes(term));
+    filtered.forEach(owner => {
+      const li = document.createElement("li");
+      li.textContent = owner.name;
+      li.style.cursor = "pointer";
+      li.addEventListener("click", () => {
+        selectedOwner = owner;
+        searchBox.value = owner.name;
+        suggestionList.innerHTML = "";
+        populateLandDropdown(owner);
       });
+      suggestionList.appendChild(li);
     });
   }
+
+  // Show all owners by default
+  updateSuggestions("");
+
+  // Live search filter
+  searchBox.addEventListener("input", () => {
+    updateSuggestions(searchBox.value.toLowerCase());
+  });
+}
 
   function populateLandDropdown(owner) {
     const container = document.getElementById("predictAreaDropdownContainer");

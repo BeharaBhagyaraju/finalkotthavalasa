@@ -177,6 +177,19 @@
         border: 1px solid black;
       }
 
+      #predictSuggestionList {
+        list-style-type: none;
+        margin: 0;
+        padding: 0;
+        border: 1px solid #ccc;
+        max-height: 150px;
+        overflow-y: auto;
+        position: absolute;
+        width: 100%;
+        background-color: white;
+        z-index: 1000;
+      }
+
       #suggestionList {
         list-style-type: none;
         margin: 0;
@@ -197,14 +210,12 @@
         justify-content: flex-end; /* Align buttons to the right */
       }
 
-
       .predict-header {
         display: flex;
         align-items: center;
         margin-bottom: 10px;
         justify-content: flex-end; /* Align buttons to the left */
       }
-
 
       #minimize-btn,
       #exit-btn {
@@ -317,8 +328,6 @@
         flex: 0 1 auto; /* Fix height for chart */
         margin-bottom: 15px; /* Margin at the bottom */
       }
-
-
 
       #nearbyOwnersContainer {
         flex: 0 1 auto; /* Fixed size for nearby owners container */
@@ -457,10 +466,10 @@
           </tbody>
         </table>
 
-        <h3>Property Comparison</h3>
+        <h3>Land Price Over the Years</h3>
         <canvas id="predictOwnerChart" width="200" height="200"></canvas>
 
-        <h3>Nearby Owners</h3>
+        <!-- <h3>Nearby Owners</h3>
         <table id="nearbyOwnersContainer">
           <thead>
             <tr>
@@ -468,9 +477,9 @@
             </tr>
           </thead>
           <tbody>
-            <!-- Rows will be dynamically added here -->
+             Rows will be dynamically added here
           </tbody>
-        </table>
+        </table> -->
       </div>
     </div>
 
