@@ -638,122 +638,166 @@ initializeHissaMapDropdown();
 //this is where i have added the prediction data exit and close
 
 // ---- Prediction Dropdown (using select instead of checkboxes) ----
-function populatePredictionDropdown(geojsonData) {
-  const predictAreaDropdownContainer = document.getElementById(
-    "predictAreaDropdownContainer"
-  );
-  predictAreaDropdownContainer.innerHTML = ""; // Clear existing content
 
-  // Step 1: Extract unique owners with their lands
-  // const ownersMap = {};
-  // geojsonData.features.forEach(feature => {
-  //     const owner = feature.properties.Owner;
-  //     const landName = feature.properties.LandName || `Land-${feature.properties.id}`;
-  //     if (owner) {
-  //         if (!ownersMap[owner]) ownersMap[owner] = [];
-  //         ownersMap[owner].push(landName);
-  //     }
-  // });
+{/* <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> */}
 
-  // Step 2: Create Owner <select>
-  const ownerSelect = document.createElement("select");
-  ownerSelect.id = "predictOwnerSelect";
-  ownerSelect.innerHTML = `<option value="">-- Select Owner --</option>`;
+  // --- Dummy Data ---
+  const dummyOwners = [
+    {
+      name: "John Doe",
+      lands: [
+        { id: "land1", name: "Farm Plot A", predictions: generatePredictions(10000) },
+        { id: "land2", name: "City Land", predictions: generatePredictions(20000) }
+      ]
+    },
+    {
+      name: "Jane Smith",
+      lands: [
+        { id: "land3", name: "Lakeside Land", predictions: generatePredictions(15000) }
+      ]
+    }
+  ];
 
-  Object.keys(ownersMap).forEach((owner) => {
-    const option = document.createElement("option");
-    option.value = owner;
-    option.textContent = toTitleCase(owner);
-    ownerSelect.appendChild(option);
-  });
-  predictAreaDropdownContainer.appendChild(ownerSelect);
+  function generatePredictions(base) {
+    const predictions = {};
+    for (let year = 2025; year <= 2050; year++) {
+      predictions[year] = Math.round(base + (year - 2025) * 500);
+    }
+    return predictions;
+  }
 
-  // Step 3: Create Land <select>
-  const landSelect = document.createElement("select");
-  landSelect.id = "predictLandSelect";
-  landSelect.style.display = "none";
-  predictAreaDropdownContainer.appendChild(landSelect);
+  // --- Prediction UI Logic ---
+  let selectedOwner = null;
+  let selectedLand = null;
+  let chartInstance = null;
 
-  // Step 4: Setup chart reference
-  const predictionChart = document.getElementById("predictionChart");
-  let predChart = null;
+  function populatePredictDropdown() {
+    const container = document.getElementById("predictAreaDropdownContainer");
+    container.innerHTML = "";
 
-  // Step 5: Owner selection event
-  ownerSelect.addEventListener("change", function () {
-    const selectedOwner = this.value;
-    landSelect.innerHTML = `<option value="">-- Select Land --</option>`;
-    if (selectedOwner && ownersMap[selectedOwner]) {
-      ownersMap[selectedOwner].forEach((land) => {
-        const option = document.createElement("option");
-        option.value = land;
-        option.textContent = land;
-        landSelect.appendChild(option);
+    // Search box
+    const searchBox = document.createElement("input");
+    searchBox.type = "text";
+    searchBox.placeholder = "Search Owner...";
+    container.appendChild(searchBox);
+
+    // Suggestion list
+    const suggestionList = document.createElement("ul");
+    container.appendChild(suggestionList);
+
+    searchBox.addEventListener("input", () => {
+      const term = searchBox.value.toLowerCase();
+      suggestionList.innerHTML = "";
+
+      const filtered = dummyOwners.filter(o => o.name.toLowerCase().includes(term));
+
+      filtered.forEach(owner => {
+        const li = document.createElement("li");
+        li.textContent = owner.name;
+        li.style.cursor = "pointer";
+        li.addEventListener("click", () => {
+          selectedOwner = owner;
+          searchBox.value = owner.name;
+          suggestionList.innerHTML = "";
+          populateLandDropdown(owner);
+        });
+        suggestionList.appendChild(li);
       });
-      landSelect.style.display = "inline-block";
-    } else {
-      landSelect.style.display = "none";
-      predictionChart.style.display = "none";
-      document.getElementById("priceComparisonTable").style.display = "none";
-    }
-  });
+    });
+  }
 
-  // Step 6: Land selection → show chart
-  landSelect.addEventListener("change", function () {
-    const selectedLand = this.value;
-    if (!selectedLand) {
-      predictionChart.style.display = "none";
-      return;
-    }
+  function populateLandDropdown(owner) {
+    const container = document.getElementById("predictAreaDropdownContainer");
 
-    predictionChart.style.display = "block";
+    // Clear old land dropdown if exists
+    const old = document.getElementById("landDropdown");
+    if (old) old.remove();
 
-    const ctx = predictionChart.getContext("2d");
-    if (predChart) predChart.destroy();
+    const landSelect = document.createElement("select");
+    landSelect.id = "landDropdown";
 
-    // Dummy predicted data for now (replace with GeoJSON later)
-    const years = Array.from({ length: 25 }, (_, i) => 2026 + i);
-    const predictedPrices = years.map(
-      () => Math.floor(Math.random() * 200) + 100
-    );
+    const defaultOption = document.createElement("option");
+    defaultOption.textContent = "Select Land";
+    defaultOption.disabled = true;
+    defaultOption.selected = true;
+    landSelect.appendChild(defaultOption);
 
-    predChart = new Chart(ctx, {
+    owner.lands.forEach(land => {
+      const option = document.createElement("option");
+      option.value = land.id;
+      option.textContent = land.name;
+      landSelect.appendChild(option);
+    });
+
+    landSelect.addEventListener("change", () => {
+      selectedLand = owner.lands.find(l => l.id === landSelect.value);
+      renderPredictionChart(selectedLand);
+    });
+
+    container.appendChild(landSelect);
+  }
+
+  function renderPredictionChart(land) {
+    const ctx = document.getElementById("predictOwnerChart").getContext("2d");
+    if (chartInstance) chartInstance.destroy();
+
+    const years = Object.keys(land.predictions);
+    const prices = Object.values(land.predictions);
+
+    chartInstance = new Chart(ctx, {
       type: "bar",
       data: {
         labels: years,
-        datasets: [
-          {
-            label: `Predicted Price (${selectedLand})`,
-            data: predictedPrices,
-            backgroundColor: "rgba(54, 162, 235, 0.7)",
-          },
-        ],
+        datasets: [{
+          label: land.name + " Predictions",
+          data: prices
+        }]
       },
       options: {
-        responsive: false,
-        onClick: (evt, elements) => {
+        responsive: true,
+        onClick: (e, elements) => {
           if (elements.length > 0) {
             const index = elements[0].index;
             const year = years[index];
-            const predictedPrice = predictedPrices[index];
-            const currentPrice = 150; // dummy 2025 price
-
-            // Show comparison table
-            const table = document.getElementById("priceComparisonTable");
-            table.style.display = "table";
-            const tbody = table.querySelector("tbody");
-            tbody.innerHTML = `
-                            <tr>
-                                <td>${year}</td>
-                                <td>${currentPrice}</td>
-                                <td>${predictedPrice}</td>
-                            </tr>
-                        `;
+            const price = prices[index];
+            showComparisonTable(land, year, price);
           }
-        },
-      },
+        }
+      }
     });
-  });
-}
+  }
+
+  function showComparisonTable(land, year, price) {
+    // Remove old table if exists
+    let oldTable = document.getElementById("predictionDetails");
+    if (oldTable) oldTable.remove();
+
+    const container = document.getElementById("predict-container");
+
+    const table = document.createElement("table");
+    table.id = "predictionDetails";
+    table.border = "1";
+    table.style.marginTop = "15px";
+
+    const header = document.createElement("tr");
+    header.innerHTML = "<th>Year</th><th>Price</th>";
+    table.appendChild(header);
+
+    const row2025 = document.createElement("tr");
+    row2025.innerHTML = `<td>2025</td><td>${land.predictions[2025]}</td>`;
+    table.appendChild(row2025);
+
+    const rowSelected = document.createElement("tr");
+    rowSelected.innerHTML = `<td>${year}</td><td>${price}</td>`;
+    table.appendChild(rowSelected);
+
+    container.appendChild(table);
+  }
+
+  // --- Init ---
+  populatePredictDropdown();
+
+
 
 // Function to display the summary table of properties and the total area for the selected owner
 // Function to update the summary table for multiple owners with selected owner names
