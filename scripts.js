@@ -638,182 +638,21 @@ initializeHissaMapDropdown();
 //this is where i have added the prediction data exit and close
 
 // ---- Prediction Dropdown (using select instead of checkboxes) ----
+//.........................................................................
+//.........................................................................
+//.........................................................................
 
-{
-  /* <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> */
-}
 
-// --- Dummy Data ---
-const dummyOwners = [
-  {
-    name: "John Doe",
-    lands: [
-      {
-        id: "land1",
-        name: "Farm Plot A",
-        predictions: generatePredictions(10000),
-      },
-      {
-        id: "land2",
-        name: "City Land",
-        predictions: generatePredictions(20000),
-      },
-    ],
-  },
-  {
-    name: "Jane Smith",
-    lands: [
-      {
-        id: "land3",
-        name: "Lakeside Land",
-        predictions: generatePredictions(15000),
-      },
-      {
-        id: "land4",
-        name: "Hilltop Farm",
-        predictions: generatePredictions(18000),
-      },
-    ],
-  },
-  {
-    name: "Michael Johnson",
-    lands: [
-      {
-        id: "land5",
-        name: "Riverside Plot",
-        predictions: generatePredictions(12000),
-      },
-      {
-        id: "land6",
-        name: "Urban Commercial Lot",
-        predictions: generatePredictions(30000),
-      },
-    ],
-  },
-  {
-    name: "Emily Davis",
-    lands: [
-      {
-        id: "land7",
-        name: "Countryside Villa",
-        predictions: generatePredictions(25000),
-      },
-      {
-        id: "land8",
-        name: "Greenfield Farm",
-        predictions: generatePredictions(14000),
-      },
-      {
-        id: "land9",
-        name: "City Apartment Complex",
-        predictions: generatePredictions(40000),
-      },
-    ],
-  },
-  {
-    name: "Robert Wilson",
-    lands: [
-      {
-        id: "land10",
-        name: "Downtown Office Space",
-        predictions: generatePredictions(50000),
-      },
-      {
-        id: "land11",
-        name: "Suburban House",
-        predictions: generatePredictions(22000),
-      },
-    ],
-  },
-  {
-    name: "John",
-    lands: [
-      {
-        id: "land1",
-        name: "Farm Plot A",
-        predictions: generatePredictions(10000),
-      },
-      {
-        id: "land2",
-        name: "City Land",
-        predictions: generatePredictions(20000),
-      },
-    ],
-  },
-  {
-    name: "Jane",
-    lands: [
-      {
-        id: "land3",
-        name: "Lakeside Land",
-        predictions: generatePredictions(15000),
-      },
-      {
-        id: "land4",
-        name: "Hilltop Farm",
-        predictions: generatePredictions(18000),
-      },
-    ],
-  },
-  {
-    name: "Johnson",
-    lands: [
-      {
-        id: "land5",
-        name: "Riverside Plot",
-        predictions: generatePredictions(12000),
-      },
-      {
-        id: "land6",
-        name: "Urban Commercial Lot",
-        predictions: generatePredictions(30000),
-      },
-    ],
-  },
-  {
-    name: "Davis",
-    lands: [
-      {
-        id: "land7",
-        name: "Countryside Villa",
-        predictions: generatePredictions(25000),
-      },
-      {
-        id: "land8",
-        name: "Greenfield Farm",
-        predictions: generatePredictions(14000),
-      },
-      {
-        id: "land9",
-        name: "City Apartment Complex",
-        predictions: generatePredictions(40000),
-      },
-    ],
-  },
-  {
-    name: "Robert",
-    lands: [
-      {
-        id: "land10",
-        name: "Downtown Office Space",
-        predictions: generatePredictions(50000),
-      },
-      {
-        id: "land11",
-        name: "Suburban House",
-        predictions: generatePredictions(22000),
-      },
-    ],
-  },
-];
+let geojsonData = null;
 
-function generatePredictions(base) {
-  const predictions = {};
-  for (let year = 2025; year <= 2050; year++) {
-    predictions[year] = Math.round(base + (year - 2025) * 500);
-  }
-  return predictions;
-}
+fetch("prediction/Hissa_Map_with_RoadFocused_forecasts_new.geojson")
+  .then((res) => res.json())
+  .then((data) => {
+    geojsonData = data;
+    populatePredictDropdown(); // same function you already have
+  })
+  .catch((err) => console.error("Error loading GeoJSON:", err));
+
 
 // --- Prediction UI Logic ---
 let selectedOwner = null;
@@ -881,9 +720,21 @@ function populatePredictDropdown() {
   // Function to update suggestions
   function updateSuggestions(term) {
     suggestionList.innerHTML = "";
-    const filtered = dummyOwners.filter((o) =>
+    function getUniqueOwners() {
+      const ownerSet = new Set();
+      geojsonData.features.forEach((f) => {
+        if (f.properties.Owner) {
+          ownerSet.add(f.properties.Owner);
+        }
+      });
+      return Array.from(ownerSet).map((name) => ({ name }));
+    }
+
+    const allOwners = getUniqueOwners();
+    const filtered = allOwners.filter((o) =>
       o.name.toLowerCase().includes(term.toLowerCase())
     );
+
     filtered.forEach((owner) => {
       const li = document.createElement("li");
       li.textContent = owner.name;
@@ -909,7 +760,6 @@ function populatePredictDropdown() {
   updateSuggestions("");
 }
 
-
 function populateLandDropdown(owner) {
   const container = document.getElementById("predictAreaDropdownContainer");
 
@@ -926,20 +776,39 @@ function populateLandDropdown(owner) {
   defaultOption.selected = true;
   landSelect.appendChild(defaultOption);
 
-  owner.lands.forEach((land) => {
+  // Find all lands for this owner
+  const lands = geojsonData.features.filter(
+    (f) => f.properties.Owner === owner.name
+  );
+
+  lands.forEach((f, idx) => {
     const option = document.createElement("option");
-    option.value = land.id;
-    option.textContent = land.name;
+    option.value = f.properties.Hissa_No; // unique ID
+    option.textContent = `Hissa ${f.properties.Hissa_No}`;
     landSelect.appendChild(option);
   });
 
   landSelect.addEventListener("change", () => {
-    selectedLand = owner.lands.find((l) => l.id === landSelect.value);
+    const selectedFeature = lands.find(
+      (f) => f.properties.Hissa_No === landSelect.value
+    );
+
+    selectedLand = {
+      name: `Hissa ${selectedFeature.properties.Hissa_No}`,
+      predictions: Object.fromEntries(
+        selectedFeature.properties.yearly_data.map((y) => [
+          y.year,
+          y.rate_per_sq_m,
+        ])
+      ),
+    };
+
     renderPredictionChart(selectedLand);
   });
 
   container.appendChild(landSelect);
 }
+
 
 function renderPredictionChart(land) {
   const ctx = document.getElementById("predictOwnerChart").getContext("2d");
@@ -1002,9 +871,6 @@ function showComparisonTable(land, year, price) {
 
 // --- Init ---
 populatePredictDropdown();
-
-
-
 
 // Function to display the summary table of properties and the total area for the selected owner
 // Function to update the summary table for multiple owners with selected owner names
