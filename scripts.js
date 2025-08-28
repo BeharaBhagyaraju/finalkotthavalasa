@@ -639,116 +639,209 @@ initializeHissaMapDropdown();
 
 // ---- Prediction Dropdown (using select instead of checkboxes) ----
 
-{/* <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> */}
+{
+  /* <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> */
+}
 
-  // --- Dummy Data ---
+// --- Dummy Data ---
 const dummyOwners = [
   {
     name: "John Doe",
     lands: [
-      { id: "land1", name: "Farm Plot A", predictions: generatePredictions(10000) },
-      { id: "land2", name: "City Land", predictions: generatePredictions(20000) }
-    ]
+      {
+        id: "land1",
+        name: "Farm Plot A",
+        predictions: generatePredictions(10000),
+      },
+      {
+        id: "land2",
+        name: "City Land",
+        predictions: generatePredictions(20000),
+      },
+    ],
   },
   {
     name: "Jane Smith",
     lands: [
-      { id: "land3", name: "Lakeside Land", predictions: generatePredictions(15000) },
-      { id: "land4", name: "Hilltop Farm", predictions: generatePredictions(18000) }
-    ]
+      {
+        id: "land3",
+        name: "Lakeside Land",
+        predictions: generatePredictions(15000),
+      },
+      {
+        id: "land4",
+        name: "Hilltop Farm",
+        predictions: generatePredictions(18000),
+      },
+    ],
   },
   {
     name: "Michael Johnson",
     lands: [
-      { id: "land5", name: "Riverside Plot", predictions: generatePredictions(12000) },
-      { id: "land6", name: "Urban Commercial Lot", predictions: generatePredictions(30000) }
-    ]
+      {
+        id: "land5",
+        name: "Riverside Plot",
+        predictions: generatePredictions(12000),
+      },
+      {
+        id: "land6",
+        name: "Urban Commercial Lot",
+        predictions: generatePredictions(30000),
+      },
+    ],
   },
   {
     name: "Emily Davis",
     lands: [
-      { id: "land7", name: "Countryside Villa", predictions: generatePredictions(25000) },
-      { id: "land8", name: "Greenfield Farm", predictions: generatePredictions(14000) },
-      { id: "land9", name: "City Apartment Complex", predictions: generatePredictions(40000) }
-    ]
+      {
+        id: "land7",
+        name: "Countryside Villa",
+        predictions: generatePredictions(25000),
+      },
+      {
+        id: "land8",
+        name: "Greenfield Farm",
+        predictions: generatePredictions(14000),
+      },
+      {
+        id: "land9",
+        name: "City Apartment Complex",
+        predictions: generatePredictions(40000),
+      },
+    ],
   },
   {
     name: "Robert Wilson",
     lands: [
-      { id: "land10", name: "Downtown Office Space", predictions: generatePredictions(50000) },
-      { id: "land11", name: "Suburban House", predictions: generatePredictions(22000) }
-    ]
+      {
+        id: "land10",
+        name: "Downtown Office Space",
+        predictions: generatePredictions(50000),
+      },
+      {
+        id: "land11",
+        name: "Suburban House",
+        predictions: generatePredictions(22000),
+      },
+    ],
   },
   {
     name: "John",
     lands: [
-      { id: "land1", name: "Farm Plot A", predictions: generatePredictions(10000) },
-      { id: "land2", name: "City Land", predictions: generatePredictions(20000) }
-    ]
+      {
+        id: "land1",
+        name: "Farm Plot A",
+        predictions: generatePredictions(10000),
+      },
+      {
+        id: "land2",
+        name: "City Land",
+        predictions: generatePredictions(20000),
+      },
+    ],
   },
   {
     name: "Jane",
     lands: [
-      { id: "land3", name: "Lakeside Land", predictions: generatePredictions(15000) },
-      { id: "land4", name: "Hilltop Farm", predictions: generatePredictions(18000) }
-    ]
+      {
+        id: "land3",
+        name: "Lakeside Land",
+        predictions: generatePredictions(15000),
+      },
+      {
+        id: "land4",
+        name: "Hilltop Farm",
+        predictions: generatePredictions(18000),
+      },
+    ],
   },
   {
     name: "Johnson",
     lands: [
-      { id: "land5", name: "Riverside Plot", predictions: generatePredictions(12000) },
-      { id: "land6", name: "Urban Commercial Lot", predictions: generatePredictions(30000) }
-    ]
+      {
+        id: "land5",
+        name: "Riverside Plot",
+        predictions: generatePredictions(12000),
+      },
+      {
+        id: "land6",
+        name: "Urban Commercial Lot",
+        predictions: generatePredictions(30000),
+      },
+    ],
   },
   {
     name: "Davis",
     lands: [
-      { id: "land7", name: "Countryside Villa", predictions: generatePredictions(25000) },
-      { id: "land8", name: "Greenfield Farm", predictions: generatePredictions(14000) },
-      { id: "land9", name: "City Apartment Complex", predictions: generatePredictions(40000) }
-    ]
+      {
+        id: "land7",
+        name: "Countryside Villa",
+        predictions: generatePredictions(25000),
+      },
+      {
+        id: "land8",
+        name: "Greenfield Farm",
+        predictions: generatePredictions(14000),
+      },
+      {
+        id: "land9",
+        name: "City Apartment Complex",
+        predictions: generatePredictions(40000),
+      },
+    ],
   },
   {
     name: "Robert",
     lands: [
-      { id: "land10", name: "Downtown Office Space", predictions: generatePredictions(50000) },
-      { id: "land11", name: "Suburban House", predictions: generatePredictions(22000) }
-    ]
-  }
+      {
+        id: "land10",
+        name: "Downtown Office Space",
+        predictions: generatePredictions(50000),
+      },
+      {
+        id: "land11",
+        name: "Suburban House",
+        predictions: generatePredictions(22000),
+      },
+    ],
+  },
 ];
 
-  function generatePredictions(base) {
-    const predictions = {};
-    for (let year = 2025; year <= 2050; year++) {
-      predictions[year] = Math.round(base + (year - 2025) * 500);
-    }
-    return predictions;
+function generatePredictions(base) {
+  const predictions = {};
+  for (let year = 2025; year <= 2050; year++) {
+    predictions[year] = Math.round(base + (year - 2025) * 500);
   }
+  return predictions;
+}
 
-  // --- Prediction UI Logic ---
-  let selectedOwner = null;
-  let selectedLand = null;
-  let chartInstance = null;
+// --- Prediction UI Logic ---
+let selectedOwner = null;
+let selectedLand = null;
+let chartInstance = null;
 
-  function populatePredictDropdown() {
-    const container = document.getElementById("predictAreaDropdownContainer");
-    container.innerHTML = "";
+function populatePredictDropdown() {
+  const container = document.getElementById("predictAreaDropdownContainer");
+  container.innerHTML = "";
 
-    // Search box
-    const searchBox = document.createElement("input");
-    searchBox.type = "text";
-    searchBox.placeholder = "Search Owner...";
-    container.appendChild(searchBox);
+  // Search box
+  const searchBox = document.createElement("input");
+  searchBox.type = "text";
+  searchBox.placeholder = "Search Owner...";
+  container.appendChild(searchBox);
 
-    // Suggestion list
-   const suggestionList = document.createElement("ul");
-   suggestionList.id = "predictSuggestionList"; // set ID so CSS applies
-   container.appendChild(suggestionList);
+  // Suggestion list
+  const suggestionList = document.createElement("ul");
+  suggestionList.id = "predictSuggestionList"; // set ID so CSS applies
+  container.appendChild(suggestionList);
 
-     function updateSuggestions(term) {
+  // Function to update suggestions
+  function updateSuggestions(term) {
     suggestionList.innerHTML = "";
-    const filtered = dummyOwners.filter(o => o.name.toLowerCase().includes(term));
-    filtered.forEach(owner => {
+    const filtered = dummyOwners.filter((o) =>
+      o.name.toLowerCase().includes(term)
+    );
+    filtered.forEach((owner) => {
       const li = document.createElement("li");
       li.textContent = owner.name;
       li.style.cursor = "pointer";
@@ -771,98 +864,98 @@ const dummyOwners = [
   });
 }
 
-  function populateLandDropdown(owner) {
-    const container = document.getElementById("predictAreaDropdownContainer");
+function populateLandDropdown(owner) {
+  const container = document.getElementById("predictAreaDropdownContainer");
 
-    // Clear old land dropdown if exists
-    const old = document.getElementById("landDropdown");
-    if (old) old.remove();
+  // Clear old land dropdown if exists
+  const old = document.getElementById("landDropdown");
+  if (old) old.remove();
 
-    const landSelect = document.createElement("select");
-    landSelect.id = "landDropdown";
+  const landSelect = document.createElement("select");
+  landSelect.id = "landDropdown";
 
-    const defaultOption = document.createElement("option");
-    defaultOption.textContent = "Select Land";
-    defaultOption.disabled = true;
-    defaultOption.selected = true;
-    landSelect.appendChild(defaultOption);
+  const defaultOption = document.createElement("option");
+  defaultOption.textContent = "Select Land";
+  defaultOption.disabled = true;
+  defaultOption.selected = true;
+  landSelect.appendChild(defaultOption);
 
-    owner.lands.forEach(land => {
-      const option = document.createElement("option");
-      option.value = land.id;
-      option.textContent = land.name;
-      landSelect.appendChild(option);
-    });
+  owner.lands.forEach((land) => {
+    const option = document.createElement("option");
+    option.value = land.id;
+    option.textContent = land.name;
+    landSelect.appendChild(option);
+  });
 
-    landSelect.addEventListener("change", () => {
-      selectedLand = owner.lands.find(l => l.id === landSelect.value);
-      renderPredictionChart(selectedLand);
-    });
+  landSelect.addEventListener("change", () => {
+    selectedLand = owner.lands.find((l) => l.id === landSelect.value);
+    renderPredictionChart(selectedLand);
+  });
 
-    container.appendChild(landSelect);
-  }
+  container.appendChild(landSelect);
+}
 
-  function renderPredictionChart(land) {
-    const ctx = document.getElementById("predictOwnerChart").getContext("2d");
-    if (chartInstance) chartInstance.destroy();
+function renderPredictionChart(land) {
+  const ctx = document.getElementById("predictOwnerChart").getContext("2d");
+  if (chartInstance) chartInstance.destroy();
 
-    const years = Object.keys(land.predictions);
-    const prices = Object.values(land.predictions);
+  const years = Object.keys(land.predictions);
+  const prices = Object.values(land.predictions);
 
-    chartInstance = new Chart(ctx, {
-      type: "bar",
-      data: {
-        labels: years,
-        datasets: [{
+  chartInstance = new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: years,
+      datasets: [
+        {
           label: land.name + " Predictions",
-          data: prices
-        }]
-      },
-      options: {
-        responsive: true,
-        onClick: (e, elements) => {
-          if (elements.length > 0) {
-            const index = elements[0].index;
-            const year = years[index];
-            const price = prices[index];
-            showComparisonTable(land, year, price);
-          }
+          data: prices,
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      onClick: (e, elements) => {
+        if (elements.length > 0) {
+          const index = elements[0].index;
+          const year = years[index];
+          const price = prices[index];
+          showComparisonTable(land, year, price);
         }
-      }
-    });
-  }
+      },
+    },
+  });
+}
 
-  function showComparisonTable(land, year, price) {
-    // Remove old table if exists
-    let oldTable = document.getElementById("predictionDetails");
-    if (oldTable) oldTable.remove();
+function showComparisonTable(land, year, price) {
+  // Remove old table if exists
+  let oldTable = document.getElementById("predictionDetails");
+  if (oldTable) oldTable.remove();
 
-    const container = document.getElementById("predict-container");
+  const container = document.getElementById("predict-container");
 
-    const table = document.createElement("table");
-    table.id = "predictionDetails";
-    table.border = "1";
-    table.style.marginTop = "15px";
+  const table = document.createElement("table");
+  table.id = "predictionDetails";
+  table.border = "1";
+  table.style.marginTop = "15px";
 
-    const header = document.createElement("tr");
-    header.innerHTML = "<th>Year</th><th>Price</th>";
-    table.appendChild(header);
+  const header = document.createElement("tr");
+  header.innerHTML = "<th>Year</th><th>Price</th>";
+  table.appendChild(header);
 
-    const row2025 = document.createElement("tr");
-    row2025.innerHTML = `<td>2025</td><td>${land.predictions[2025]}</td>`;
-    table.appendChild(row2025);
+  const row2025 = document.createElement("tr");
+  row2025.innerHTML = `<td>2025</td><td>${land.predictions[2025]}</td>`;
+  table.appendChild(row2025);
 
-    const rowSelected = document.createElement("tr");
-    rowSelected.innerHTML = `<td>${year}</td><td>${price}</td>`;
-    table.appendChild(rowSelected);
+  const rowSelected = document.createElement("tr");
+  rowSelected.innerHTML = `<td>${year}</td><td>${price}</td>`;
+  table.appendChild(rowSelected);
 
-    container.appendChild(table);
-  }
+  container.appendChild(table);
+}
 
-  // --- Init ---
-  populatePredictDropdown();
-
-
+// --- Init ---
+populatePredictDropdown();
 
 // Function to display the summary table of properties and the total area for the selected owner
 // Function to update the summary table for multiple owners with selected owner names
