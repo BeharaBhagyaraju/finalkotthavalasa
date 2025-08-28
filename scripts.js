@@ -824,22 +824,65 @@ function populatePredictDropdown() {
   const container = document.getElementById("predictAreaDropdownContainer");
   container.innerHTML = "";
 
+  // Create a container for search + buttons
+  const searchContainer = document.createElement("div");
+  searchContainer.style.display = "flex";
+  searchContainer.style.alignItems = "center";
+  searchContainer.style.marginBottom = "10px";
+
   // Search box
   const searchBox = document.createElement("input");
   searchBox.type = "text";
   searchBox.placeholder = "Search Owner...";
-  container.appendChild(searchBox);
+  searchBox.id = "predictSearchBox";
+  searchContainer.appendChild(searchBox);
+
+  // Button container
+  const buttonContainer = document.createElement("div");
+  buttonContainer.style.display = "flex";
+  buttonContainer.style.marginLeft = "10px";
+
+  // Open button
+  const openButton = document.createElement("button");
+  openButton.textContent = "Show";
+  openButton.style.marginRight = "5px";
+
+  // Close button
+  const closeButton = document.createElement("button");
+  closeButton.textContent = "Close";
+  closeButton.style.marginRight = "5px";
+  closeButton.style.display = "none"; // hidden by default
+
+  buttonContainer.appendChild(openButton);
+  buttonContainer.appendChild(closeButton);
+  searchContainer.appendChild(buttonContainer);
+
+  container.appendChild(searchContainer);
 
   // Suggestion list
   const suggestionList = document.createElement("ul");
-  suggestionList.id = "predictSuggestionList"; // set ID so CSS applies
+  suggestionList.id = "predictSuggestionList";
+  suggestionList.style.display = "none"; // hidden by default
   container.appendChild(suggestionList);
+
+  // Show/Close toggle
+  openButton.addEventListener("click", () => {
+    suggestionList.style.display = "block";
+    openButton.style.display = "none";
+    closeButton.style.display = "inline-block";
+  });
+
+  closeButton.addEventListener("click", () => {
+    suggestionList.style.display = "none";
+    closeButton.style.display = "none";
+    openButton.style.display = "inline-block";
+  });
 
   // Function to update suggestions
   function updateSuggestions(term) {
     suggestionList.innerHTML = "";
     const filtered = dummyOwners.filter((o) =>
-      o.name.toLowerCase().includes(term)
+      o.name.toLowerCase().includes(term.toLowerCase())
     );
     filtered.forEach((owner) => {
       const li = document.createElement("li");
@@ -848,21 +891,24 @@ function populatePredictDropdown() {
       li.addEventListener("click", () => {
         selectedOwner = owner;
         searchBox.value = owner.name;
-        suggestionList.innerHTML = "";
+        suggestionList.style.display = "none"; // hide after selection
+        closeButton.style.display = "none";
+        openButton.style.display = "inline-block";
         populateLandDropdown(owner);
       });
       suggestionList.appendChild(li);
     });
   }
 
-  // Show all owners by default
-  updateSuggestions("");
-
-  // Live search filter
+  // Live search
   searchBox.addEventListener("input", () => {
-    updateSuggestions(searchBox.value.toLowerCase());
+    updateSuggestions(searchBox.value);
   });
+
+  // Initial (empty search shows all)
+  updateSuggestions("");
 }
+
 
 function populateLandDropdown(owner) {
   const container = document.getElementById("predictAreaDropdownContainer");
@@ -956,6 +1002,9 @@ function showComparisonTable(land, year, price) {
 
 // --- Init ---
 populatePredictDropdown();
+
+
+
 
 // Function to display the summary table of properties and the total area for the selected owner
 // Function to update the summary table for multiple owners with selected owner names
