@@ -816,9 +816,9 @@ function generatePredictions(base) {
 }
 
 // --- Prediction UI Logic ---
-let selectedOwner = null;
-let selectedLand = null;
-let chartInstance = null;
+let predictSelectedOwner = null;
+let predictSelectedLand = null;
+let predictchartInstance = null;
 
 function populatePredictDropdown() {
   const container = document.getElementById("predictAreaDropdownContainer");
@@ -894,7 +894,7 @@ function populatePredictDropdown() {
         suggestionList.style.display = "none"; // hide after selection
         closeButton.style.display = "none";
         openButton.style.display = "inline-block";
-        populateLandDropdown(owner);
+        populatePredictLandDropdown(owner);
       });
       suggestionList.appendChild(li);
     });
@@ -910,7 +910,7 @@ function populatePredictDropdown() {
 }
 
 
-function populateLandDropdown(owner) {
+function populatePredictLandDropdown(owner) {
   const container = document.getElementById("predictAreaDropdownContainer");
 
   // Clear old land dropdown if exists
@@ -935,26 +935,26 @@ function populateLandDropdown(owner) {
 
   landSelect.addEventListener("change", () => {
     selectedLand = owner.lands.find((l) => l.id === landSelect.value);
-    renderPredictionChart(selectedLand);
+    renderPredictChart(selectedLand);
   });
 
   container.appendChild(landSelect);
 }
 
-function renderPredictionChart(land) {
+function renderPredictChart(predictSelectedLand) {
   const ctx = document.getElementById("predictOwnerChart").getContext("2d");
-  if (chartInstance) chartInstance.destroy();
+  if (predictchartInstance) predictchartInstance.destroy();
 
-  const years = Object.keys(land.predictions);
-  const prices = Object.values(land.predictions);
+  const years = Object.keys(predictSelectedLand.predictions);
+  const prices = Object.values(predictSelectedLand.predictions);
 
-  chartInstance = new Chart(ctx, {
+  predictchartInstance = new Chart(ctx, {
     type: "bar",
     data: {
       labels: years,
       datasets: [
         {
-          label: land.name + " Predictions",
+          label: predictSelectedLand.name + " Predictions",
           data: prices,
         },
       ],
@@ -966,14 +966,14 @@ function renderPredictionChart(land) {
           const index = elements[0].index;
           const year = years[index];
           const price = prices[index];
-          showComparisonTable(land, year, price);
+          showPredictComparisonTable(predictSelectedLand, year, price);
         }
       },
     },
   });
 }
 
-function showComparisonTable(land, year, price) {
+function showPredictComparisonTable(predictSelectedLand, year, price) {
   // Remove old table if exists
   let oldTable = document.getElementById("predictionDetails");
   if (oldTable) oldTable.remove();
@@ -990,7 +990,7 @@ function showComparisonTable(land, year, price) {
   table.appendChild(header);
 
   const row2025 = document.createElement("tr");
-  row2025.innerHTML = `<td>2025</td><td>${land.predictions[2025]}</td>`;
+  row2025.innerHTML = `<td>2025</td><td>${predictSelectedLand.predictions[2025]}</td>`;
   table.appendChild(row2025);
 
   const rowSelected = document.createElement("tr");
