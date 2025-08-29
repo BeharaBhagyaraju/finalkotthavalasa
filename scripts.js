@@ -665,7 +665,6 @@ fetch("prediction/Hissa_Map_with_RoadFocused_forecasts_new.geojson")
   })
   .catch((err) => console.error("Error loading GeoJSON:", err));
 
-
 // --- Prediction UI Logic ---
 let selectedOwner = null;
 let selectedLand = null;
@@ -772,6 +771,35 @@ function populatePredictDropdown() {
   updateSuggestions("");
 }
 
+function displayPredictOwnerSummaryTable(filteredFeatures) {
+  const ownerSummaryContainer = document
+    .getElementById("predictOwnerSummaryContainer")
+    .querySelector("tbody");
+
+  ownerSummaryContainer.innerHTML = ""; // Clear old rows
+
+  filteredFeatures.forEach((feature) => {
+    const owner = feature.properties.Owner || "N/A";
+    const hissaNo = feature.properties.Hissa_No || "N/A";
+    const area = parseFloat(feature.properties.RoR_AreaAC) || 0;
+
+    // Add Owner Name row
+    let ownerRow = document.createElement("tr");
+    ownerRow.innerHTML = `<td>Owner Name</td><td>${owner}</td>`;
+    ownerSummaryContainer.appendChild(ownerRow);
+
+    // Add Hissa No row
+    let hissaRow = document.createElement("tr");
+    hissaRow.innerHTML = `<td>Hissa No</td><td>${hissaNo}</td>`;
+    ownerSummaryContainer.appendChild(hissaRow);
+
+    // Add Area row
+    let areaRow = document.createElement("tr");
+    areaRow.innerHTML = `<td>Area</td><td>${area.toFixed(2)} Acres</td>`;
+    ownerSummaryContainer.appendChild(areaRow);
+  });
+}
+
 function populateLandDropdown(owner) {
   const container = document.getElementById("predictAreaDropdownContainer");
 
@@ -793,34 +821,40 @@ function populateLandDropdown(owner) {
     (f) => f.properties.Owner === owner.name
   );
 
-  lands.forEach((f, idx) => {
+  lands.forEach((f) => {
     const option = document.createElement("option");
     option.value = f.properties.Hissa_No; // unique ID
     option.textContent = `Hissa ${f.properties.Hissa_No}`;
     landSelect.appendChild(option);
   });
 
+  // When land is selected
   landSelect.addEventListener("change", () => {
     const selectedFeature = lands.find(
       (f) => f.properties.Hissa_No === landSelect.value
     );
 
-    selectedLand = {
-      name: `Hissa ${selectedFeature.properties.Hissa_No}`,
-      predictions: Object.fromEntries(
-        selectedFeature.properties.yearly_data.map((y) => [
-          y.year,
-          y.rate_per_sq_m,
-        ])
-      ),
-    };
+    if (selectedFeature) {
+      // ✅ Show summary table only for this land
+      displayPredictOwnerSummaryTable([selectedFeature]);
 
-    renderPredictionChart(selectedLand);
+      // ✅ Continue with prediction chart
+      selectedLand = {
+        name: `Hissa ${selectedFeature.properties.Hissa_No}`,
+        predictions: Object.fromEntries(
+          selectedFeature.properties.yearly_data.map((y) => [
+            y.year,
+            y.rate_per_sq_m,
+          ])
+        ),
+      };
+
+      renderPredictionChart(selectedLand);
+    }
   });
 
   container.appendChild(landSelect);
 }
-
 
 function renderPredictionChart(land) {
   const ctx = document.getElementById("predictOwnerChart").getContext("2d");
@@ -987,7 +1021,6 @@ function renderOwnerComparisonChart(ownerArea, othersArea) {
 
 // Function to display the owner names and areas near the selected owner
 // Global array to keep track of nearby owner layers
-
 
 // Function to display the owner names near the selected owner
 function displayNearbyOwnersTable(nearbyFeatures) {
