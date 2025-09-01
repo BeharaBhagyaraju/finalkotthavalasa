@@ -669,6 +669,7 @@ fetch("prediction/Hissa_Map_with_RoadFocused_forecasts_new.geojson")
 let selectedOwner = null;
 let selectedLand = null;
 let chartInstance = null;
+let highlightedLandLayer = null; // store the highlighted layer
 
 function populatePredictDropdown() {
   const container = document.getElementById("predictAreaDropdownContainer");
@@ -850,6 +851,23 @@ function populateLandDropdown(owner) {
       };
 
       renderPredictionChart(selectedLand);
+
+      if (highlightedLandLayer) {
+        map.removeLayer(highlightedLandLayer);
+      }
+
+      highlightedLandLayer = L.geoJSON(selectedFeature, {
+        style: {
+          color: "#00ff40ff", // border color
+          weight: 3,
+          opacity: 0.9,
+          fillColor: "#FFD580", // fill color
+          fillOpacity: 0.4,
+        },
+      }).addTo(map);
+
+      // Zoom to the land
+      map.fitBounds(highlightedLandLayer.getBounds());
     }
   });
 
@@ -905,11 +923,15 @@ function showComparisonTable(land, year, price) {
   table.appendChild(header);
 
   const row2025 = document.createElement("tr");
-  row2025.innerHTML = `<td>2025</td><td>${land.predictions[2025]}</td>`;
+  row2025.innerHTML = `<td>2025</td><td>${(
+    4096.891 * land.predictions[2025]
+  ).toFixed(2)}</td>`;
   table.appendChild(row2025);
 
   const rowSelected = document.createElement("tr");
-  rowSelected.innerHTML = `<td>${year}</td><td>${price}</td>`;
+  rowSelected.innerHTML = `<td>${year}</td><td>${(4096.891 * price).toFixed(
+    2
+  )}</td>`;
   table.appendChild(rowSelected);
 
   container.appendChild(table);
