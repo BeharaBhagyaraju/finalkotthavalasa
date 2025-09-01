@@ -1,342 +1,476 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Web GIS Map - Kottavala Village GIS</title>
-    
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet-measure/dist/leaflet-measure.css" />
+
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet-measure/dist/leaflet-measure.css"
+    />
     <!-- Custom CSS -->
     <link rel="stylesheet" href="style.css" />
 
     <style>
+      body {
+        height: 100%; /* Full height for body and html */
+        margin: 0; /* Remove default margins */
+        padding: 0; /* Remove default padding */
+      }
 
-body {
-    height: 100%; /* Full height for body and html */
-    margin: 0;    /* Remove default margins */
-    padding: 0;   /* Remove default padding */
-}
+      #container {
+        display: flex;
+        height: calc(100% - 60px); /* Full height minus navbar height */
+      }
+      #map {
+        height: 600px;
+        width: 80%;
+      }
 
-#container {
-    display: flex;
-    height: calc(100% - 60px); /* Full height minus navbar height */
-}
-        #map {
-            height: 600px;
-            width: 80%;
-        }
+      #container {
+        display: flex;
+      }
 
-        #container {
-            display: flex;
-        }
-        
-        #sidebar {
-            width: 20%;
-            background-color: #f4f4f4;
-            padding: 10px;
-        }
+      #sidebar {
+        width: 20%;
+        background-color: #f4f4f4;
+        padding: 10px;
+      }
 
-        /* New Section for Owner Filter and Summary Table */
-        #owner-section {
-            margin-top: 20px;
-            background-color: #e0f7fa;
-            padding: 10px;
-            border-radius: 5px;
-        }
+      /* New Section for Owner Filter and Summary Table */
+      #owner-section {
+        margin-top: 20px;
+        background-color: #e0f7fa;
+        padding: 10px;
+        border-radius: 5px;
+      }
 
-        /* Dropdown styles */
-        .dropdown {
-            margin-bottom: 15px;
-        }
-        
-        .dropbtn {
-            width: 100%;
-            padding: 10px;
-            background-color: #4CAF50;
-            color: white;
-            border: none;
-            cursor: pointer;
-        }
-        
-        .dropdown-content {
-            display: none;
-            background-color: white;
-            min-width: 160px;
-            box-shadow: 0px 8px 16px rgba(0,0,0,0.2);
-            padding: 10px;
-            border: 1px solid #ccc;
-        }
+      /* Dropdown styles */
+      .dropdown {
+        margin-bottom: 15px;
+      }
 
-        /* Navbar styling */
-        .navbar {
-            width: 100%;
-            background-color: #139fc5;
-            padding: 15px;
-            text-align: center;
-            color: white;
-            font-size: 24px;
-            font-weight: bold;
-        }
+      .dropbtn {
+        width: 100%;
+        padding: 10px;
+        background-color: #4caf50;
+        color: white;
+        border: none;
+        cursor: pointer;
+      }
 
-        /* Floating search box and table for owner filter */
-        #search-container {
-            position: fixed;
-            bottom: 10px;
-            right: 10px;
-            z-index: 1000;
-            background: white;
-            padding: 10px;
-            border: 1px solid black;
-            width: 300px;
-            max-height: 400px;
-            overflow-y: auto;
-            display: none;
-            box-shadow: 0px 8px 16px rgba(0,0,0,0.2);
-        }
+      .dropdown-content {
+        display: none;
+        background-color: white;
+        min-width: 160px;
+        box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
+        padding: 10px;
+        border: 1px solid #ccc;
+      }
 
-        #search-toggle {
-            position: fixed;
-            bottom: 10px;
-            right: 10px;
-            z-index: 1001;
-            background-color: #4CAF50;
-            color: white;
-            border: none;
-            padding: 10px;
-            cursor: pointer;
-        }
+      /* Navbar styling */
+      .navbar {
+        width: 100%;
+        background-color: #139fc5;
+        padding: 15px;
+        text-align: center;
+        color: white;
+        font-size: 24px;
+        font-weight: bold;
+      }
 
-        /* Summary Table Styles */
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 15px;
-        }
+      /* Floating search box and table for owner filter */
+      #search-container {
+        position: fixed;
+        bottom: 10px;
+        right: 10px;
+        z-index: 1000;
+        background: white;
+        padding: 10px;
+        border: 1px solid black;
+        width: 300px;
+        max-height: 400px;
+        overflow-y: auto;
+        display: none;
+        box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
+      }
 
-        table, th, td {
-            border: 1px solid #ddd;
-        }
+      /* added for predction bar */
+      #predict-container {
+        position: fixed;
+        bottom: 10px;
+        left: calc(20% + 20px);
+        z-index: 1000;
+        background: white;
+        padding: 10px;
+        border: 1px solid black;
+        width: 300px;
+        max-height: 400px;
+        overflow-y: auto;
+        display: none;
+        box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
+      }
 
-        th, td {
-            padding: 8px;
-            text-align: left;
-        }
+      #search-toggle {
+        position: fixed;
+        bottom: 10px;
+        right: 10px;
+        z-index: 1001;
+        background-color: #4caf50;
+        color: white;
+        border: none;
+        padding: 10px;
+        cursor: pointer;
+      }
 
-        th {
-            background-color: #4CAF50;
-            color: white;
-        }
+      #predict-toggle {
+        position: fixed;
+        bottom: 10px;
+        left: calc(20% + 30px);
+        z-index: 1001;
+        background-color: #4caf50;
+        color: white;
+        border: none;
+        padding: 10px;
+        cursor: pointer;
+      }
 
-        /* Display the latitude and longitude at the bottom */
-        #latlngDisplay {
-            position: fixed;
-            bottom: 10px;
-            left: 10px;
-            z-index: 1000;
-            background: white;
-            padding: 5px;
-            border: 1px solid black;
-        }
+      /* adding new search and predict toggle by making the right css as a comment */
 
-        #suggestionList {
-            list-style-type: none;
-            margin: 0;
-            padding: 0;
-            border: 1px solid #ccc;
-            max-height: 150px;
-            overflow-y: auto;
-            position: absolute; /* Makes it appear below the search box */
-            width: 100%;
-            background-color: white;
-            z-index: 1000;
-        }
+      /* Summary Table Styles */
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 15px;
+      }
 
-        .search-header {
-    display: flex;
-    align-items: center;
-    margin-bottom: 10px;
-    justify-content: flex-end; /* Align buttons to the right */
-}
+      table,
+      th,
+      td {
+        border: 1px solid #ddd;
+      }
 
-#minimize-btn, #exit-btn {
-    background: #f0f0f0; /* Light background */
-    border: none;
-    font-size: 15px;
-    cursor: pointer;
-    padding: 5px 10px; /* Added padding for a better look */
-    margin-left: 10px; /* Space between buttons */
-    border-radius: 4px; /* Optional: Add rounded corners */
-    transition: background-color 0.3s ease; /* Smooth background transition */
-}
+      th,
+      td {
+        padding: 8px;
+        text-align: left;
+      }
 
-#minimize-btn {
-    font-weight: bold;
-}
+      th {
+        background-color: #4caf50;
+        color: white;
+      }
 
-#exit-btn {
-    color: red;
-    background: #ffcccc; /* Light red background for exit */
-}
+      /* Display the latitude and longitude at the bottom */
+      #latlngDisplay {
+        position: fixed;
+        bottom: 10px;
+        left: 10px;
+        z-index: 1000;
+        background: white;
+        padding: 5px;
+        border: 1px solid black;
+      }
 
-#minimize-btn:hover {
-    background-color: #e0e0e0; /* Hover effect for minimize */
-}
+      /* Prediction Suggestion List */
+      #predictSuggestionList {
+        list-style-type: none;
+        margin: 0;
+        padding: 0;
+        border: 1px solid #ccc;
+        max-height: 150px;
+        overflow-y: auto;
+        position: absolute;
+        width: 100%;
+        background-color: white;
+        z-index: 1000;
+      }
 
-#exit-btn:hover {
-    background-color: #ff9999; /* Hover effect for exit */
-}
+      #suggestionList {
+        list-style-type: none;
+        margin: 0;
+        padding: 0;
+        border: 1px solid #ccc;
+        max-height: 150px;
+        overflow-y: auto;
+        position: absolute; /* Makes it appear below the search box */
+        width: 100%;
+        background-color: white;
+        z-index: 1000;
+      }
 
-/* New CSS adjustments for better layout */
-#search-container {
-    display: none;
-    flex-direction: column;
-    max-height: 80vh; /* Adjust height to 80% of viewport height */
-    overflow-y: auto;
-    width: 300px;
-    padding: 10px;
-}
+      .search-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;
+        justify-content: flex-end; /* Align buttons to the right */
+      }
 
-#ownerDropdownContainer {
-    margin-bottom: 15px; /* Space between dropdown and summary table */
-    flex: 0 1 auto; /* Allow dropdown to grow but maintain its natural size */
-}
+      .predict-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;
+        justify-content: flex-end; /* Align buttons to the left */
+      }
 
-#ownerSummaryContainer {
-    margin-bottom: 20px; /* Space between summary table and other sections */
-    flex: 1; /* Allows the table to take up remaining space */
-}
+      #minimize-btn,
+      #exit-btn {
+        background: #f0f0f0; /* Light background */
+        border: none;
+        font-size: 15px;
+        cursor: pointer;
+        padding: 5px 10px; /* Added padding for a better look */
+        margin-left: 10px; /* Space between buttons */
+        border-radius: 4px; /* Optional: Add rounded corners */
+        transition: background-color 0.3s ease; /* Smooth background transition */
+      }
 
-#ownerChart {
-    height: 200px;
-    flex: 0 1 auto; /* Fix height for chart */
-    margin-bottom: 15px; /* Margin at the bottom */
-}
+      /* for prediction buttons */
+      #minimize-btn-predict,
+      #exit-btn-predict {
+        background: #f0f0f0; /* Light background */
+        border: none;
+        font-size: 15px;
+        cursor: pointer;
+        padding: 5px 10px; /* Added padding for a better look */
+        margin-left: 10px; /* Space between buttons */
+        border-radius: 4px; /* Optional: Add rounded corners */
+        transition: background-color 0.3s ease; /* Smooth background transition */
+      }
 
-#nearbyOwnersContainer {
-    flex: 0 1 auto; /* Fixed size for nearby owners container */
-    margin-bottom: 15px;
-}
+      #minimize-btn {
+        font-weight: bold;
+      }
 
+      #exit-btn {
+        color: red;
+        background: #ffcccc; /* Light red background for exit */
+      }
 
+      #minimize-btn:hover {
+        background-color: #e0e0e0; /* Hover effect for minimize */
+      }
 
+      #exit-btn:hover {
+        background-color: #ff9999; /* Hover effect for exit */
+      }
+
+      /* for prediction buttons */
+      #minimize-btn-predict {
+        font-weight: bold;
+      }
+
+      #exit-btn-predict {
+        color: red;
+        background: #ffcccc; /* Light red background for exit */
+      }
+
+      #minimize-btn-predict:hover {
+        background-color: #e0e0e0; /* Hover effect for minimize */
+      }
+
+      #exit-btn-predict:hover {
+        background-color: #ff9999; /* Hover effect for exit */
+      }
+
+      /* New CSS adjustments for better layout */
+      #search-container {
+        display: none;
+        flex-direction: column;
+        max-height: 80vh; /* Adjust height to 80% of viewport height */
+        overflow-y: auto;
+        width: 300px;
+        padding: 10px;
+      }
+
+      /* added for prediciton */
+      #predict-container {
+        display: none;
+        flex-direction: column;
+        max-height: 80vh; /* Adjust height to 80% of viewport height */
+        overflow-y: auto;
+        width: 300px;
+        padding: 10px;
+      }
+
+      #ownerDropdownContainer {
+        margin-bottom: 15px; /* Space between dropdown and summary table */
+        flex: 0 1 auto; /* Allow dropdown to grow but maintain its natural size */
+      }
+
+      #predictAreaDropdownContainer {
+        margin-bottom: 15px; /* Space between dropdown and summary table */
+        flex: 0 1 auto; /* Allow dropdown to grow but maintain its natural size */
+      }
+
+      #ownerSummaryContainer {
+        margin-bottom: 20px; /* Space between summary table and other sections */
+        flex: 1; /* Allows the table to take up remaining space */
+      }
+
+      #predictOwnerSummaryContainer {
+        margin-bottom: 20px; /* Space between summary table and other sections */
+        flex: 1; /* Allows the table to take up remaining space */
+      }
+
+      #ownerChart {
+        height: 200px;
+        flex: 0 1 auto; /* Fix height for chart */
+        margin-bottom: 15px; /* Margin at the bottom */
+      }
+
+      #predictOwnerChart {
+        height: 200px;
+        flex: 0 1 auto; /* Fix height for chart */
+        margin-bottom: 15px; /* Margin at the bottom */
+      }
+
+      #nearbyOwnersContainer {
+        flex: 0 1 auto; /* Fixed size for nearby owners container */
+        margin-bottom: 15px;
+      }
     </style>
-</head>
-<body>
-
+  </head>
+  <body>
     <!-- Navbar -->
-    <div class="navbar">
-        Chinnipalem Village GIS
-    </div>
+    <div class="navbar">Chinnipalem Village GIS</div>
 
     <div id="container">
-        <div id="sidebar">
-            <!-- Layer Controls Section -->
-            <div>
-                <h3>Layers</h3>
-                
-                <!-- Dropdown buttons for layers -->
-                <div class="dropdown">
-                    <button class="dropbtn">Cadastral Layers</button>
-                    <div id="cadastrial-layers" class="dropdown-content">
-                        <label>
-                            <input type="checkbox" id="show-survey-labels" checked>
-                            Show Survey Labels
-                        </label>
-                    </div>
-                </div>
+      <div id="sidebar">
+        <!-- Layer Controls Section -->
+        <div>
+          <h3>Layers</h3>
 
-                <div class="dropdown">
-                    <button class="dropbtn">Electricity Layers</button>
-                    <div id="electricity-layers" class="dropdown-content"></div>
-                </div>
-
-                <div class="dropdown">
-                    <button class="dropbtn">Buildup Layers</button>
-                    <div id="buildup-layers" class="dropdown-content"></div>
-                </div>
-                
-                <div class="dropdown">
-                    <button class="dropbtn">Land Use Areas</button>
-                    <div id="lulc-layers" class="dropdown-content"></div>
-                </div>
-
-                <div class="dropdown">
-                    <button class="dropbtn">Transportation Roads</button>
-                    <div id="transportation-layers" class="dropdown-content"></div>
-                </div>
-
-                <div class="dropdown">
-                    <button class="dropbtn">Water</button>
-                    <div id="water-layers" class="dropdown-content">
-                        <!-- Add water-related layers here -->
-                    </div>
-                </div>
-
-                
-
-                
-
-                <div class="dropdown">
-                    <button class="dropbtn">Ortho Photo</button>
-                    <div id="ortho-layers" class="dropdown-content">
-                        <label>
-                            <input type="checkbox" id="toggle-ortho-layer">
-                            Show Ortho Photo
-                        </label>
-                    </div>
-                </div>
-                
+          <!-- Dropdown buttons for layers -->
+          <div class="dropdown">
+            <button class="dropbtn">Cadastral Layers</button>
+            <div id="cadastrial-layers" class="dropdown-content">
+              <label>
+                <input type="checkbox" id="show-survey-labels" checked />
+                Show Survey Labels
+              </label>
             </div>
-        </div>
+          </div>
 
-        <!-- Map Container -->
-        <div id="map"></div>
+          <div class="dropdown">
+            <button class="dropbtn">Electricity Layers</button>
+            <div id="electricity-layers" class="dropdown-content"></div>
+          </div>
 
-        <div id="latlngDisplay">
-            Lat: 0, Lng: 0
-        </div>
-        
-        <!-- Floating search and table container -->
-        <button id="search-toggle">Select Your Properties!!</button>
-        <div id="search-container">
-            <div class="search-header">
-                <h3>Your Properties!!</h3>
-                <!-- Minimize and Exit buttons -->
-                <button id="minimize-btn">_</button>
-                <button id="exit-btn">X</button>
+          <div class="dropdown">
+            <button class="dropbtn">Buildup Layers</button>
+            <div id="buildup-layers" class="dropdown-content"></div>
+          </div>
+
+          <div class="dropdown">
+            <button class="dropbtn">Land Use Areas</button>
+            <div id="lulc-layers" class="dropdown-content"></div>
+          </div>
+
+          <div class="dropdown">
+            <button class="dropbtn">Transportation Roads</button>
+            <div id="transportation-layers" class="dropdown-content"></div>
+          </div>
+
+          <div class="dropdown">
+            <button class="dropbtn">Water</button>
+            <div id="water-layers" class="dropdown-content">
+              <!-- Add water-related layers here -->
             </div>
-            <div id="ownerDropdownContainer"></div>
+          </div>
 
-            <h3>Property Summary</h3>
-            <table id="ownerSummaryContainer">
-                <thead>
-                    <tr>
-                        <th>Property</th>
-                        <th>Value</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <!-- Dynamic content will be added here -->
-                </tbody>
-            </table>
-
-            <h3>Property Comparison</h3>
-            <canvas id="ownerChart" width="200" height="200"></canvas>
-
-            <h3>Nearby Owners</h3>
-            <table id="nearbyOwnersContainer">
-                <thead>
-                    <tr>
-                        <th>Owner</th>
-                        
-                    </tr>
-                </thead>
-                <tbody>
-                    <!-- Rows will be dynamically added here -->
-                </tbody>
-            </table>
+          <div class="dropdown">
+            <button class="dropbtn">Ortho Photo</button>
+            <div id="ortho-layers" class="dropdown-content">
+              <label>
+                <input type="checkbox" id="toggle-ortho-layer" />
+                Show Ortho Photo
+              </label>
+            </div>
+          </div>
         </div>
+      </div>
+
+      <!-- Map Container -->
+      <div id="map"></div>
+
+      <div id="latlngDisplay">Lat: 0, Lng: 0</div>
+
+      <!-- Floating search and table container -->
+      <button id="search-toggle">Select Your Properties!!</button>
+      <div id="search-container">
+        <div class="search-header">
+          <h3>Your Properties!!</h3>
+          <!-- Minimize and Exit buttons -->
+          <button id="minimize-btn">_</button>
+          <button id="exit-btn">X</button>
+        </div>
+        <div id="ownerDropdownContainer"></div>
+
+        <h3>Property Summary</h3>
+        <table id="ownerSummaryContainer">
+          <thead>
+            <tr>
+              <th>Property</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Dynamic content will be added here -->
+          </tbody>
+        </table>
+
+        <h3>Property Comparison</h3>
+        <canvas id="ownerChart" width="200" height="200"></canvas>
+
+        <h3>Nearby Owners</h3>
+        <table id="nearbyOwnersContainer">
+          <thead>
+            <tr>
+              <th>Owner</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Rows will be dynamically added here -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- this is the prediction data -->
+
+      <!-- ............................................................................................................... -->
+      <button id="predict-toggle">₹ Predict the Cost of Land for the Next 25 Years</button>
+      <div id="predict-container">
+        <div class="predict-header">
+          <h3>Select your property</h3>
+          <!-- Minimize and Exit buttons -->
+          <button id="minimize-btn-predict">_</button>
+          <button id="exit-btn-predict">X</button>
+        </div>
+        <div id="predictAreaDropdownContainer"></div>
+
+        <h3>Property Summary</h3>
+        <table id="predictOwnerSummaryContainer">
+          <thead>
+            <tr>
+              <th>Property</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Dynamic content will be added here -->
+          </tbody>
+        </table>
+
+        <h3>Land Price Over the Years</h3>
+        <canvas id="predictOwnerChart" width="200" height="200"></canvas>
+
+      </div>
     </div>
 
     <!-- Leaflet JS -->
@@ -346,112 +480,169 @@ body {
     <!-- Include Turf.js from CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Turf.js/6.5.0/turf.min.js"></script>
 
-
     <!-- External Script -->
     <script src="scripts.js"></script>
 
     <script>
-
-        document.getElementById("minimize-btn").addEventListener("click", function() {
-            const searchContainer = document.getElementById("search-container");
-            if (searchContainer.style.display === "none") {
-                searchContainer.style.display = "block";
-            } else {
-                searchContainer.style.display = "none";
-            }
-        });
-
-        // Exit button functionality (Close and Reload with delay)
-        document.getElementById("exit-btn").addEventListener("click", function() {
-            const searchContainer = document.getElementById("search-container");
-    
-    // Hide the search container first
+      document
+        .getElementById("minimize-btn")
+        .addEventListener("click", function () {
+          const searchContainer = document.getElementById("search-container");
+          if (searchContainer.style.display === "none") {
+            searchContainer.style.display = "block";
+          } else {
             searchContainer.style.display = "none";
-    
-    // Set a flag in sessionStorage to track that the container is closed
-            sessionStorage.setItem("searchContainerClosed", "true");
-    
-    // Reload the page after a small delay (100ms) to ensure the hiding happens first
-        setTimeout(function() {
-            location.reload();  // Reload the page
-        }, 100);  // 100 milliseconds = 0.1 second
-    });
-
-        // Check if the container was closed before page load
-        window.addEventListener("load", function() {
-            const searchContainer = document.getElementById("search-container");
-            
-            if (sessionStorage.getItem("searchContainerClosed") === "true") {
-                searchContainer.style.display = "none";  // Ensure it stays hidden after reload
-                sessionStorage.removeItem("searchContainerClosed");  // Clear the flag
-            }
+          }
         });
 
+      // Exit button functionality (Close and Reload with delay)
+      document
+        .getElementById("exit-btn")
+        .addEventListener("click", function () {
+          const searchContainer = document.getElementById("search-container");
 
-        // Toggle the search box visibility
-        document.getElementById('search-toggle').addEventListener('click', function() {
-            const searchContainer = document.getElementById('search-container');
-            if (searchContainer.style.display === 'none' || searchContainer.style.display === '') {
-                searchContainer.style.display = 'block';
-            } else {
-                searchContainer.style.display = 'none';
-            }
+          // Hide the search container first
+          searchContainer.style.display = "none";
+
+          // Set a flag in sessionStorage to track that the container is closed
+          sessionStorage.setItem("searchContainerClosed", "true");
+
+          // Reload the page after a small delay (100ms) to ensure the hiding happens first
+          setTimeout(function () {
+            location.reload(); // Reload the page
+          }, 100); // 100 milliseconds = 0.1 second
         });
 
-        
-        // Define the WMS service URL for the GeoServer running on your EC2 instance
-// Define the WMS service URL for the GeoServer running on your EC2 instance
-// Define the WMS service URL for the GeoServer running on your EC2 instance
-// Define the image URL for the ortho image
-const orthoImageUrl = 'https://raw.githubusercontent.com/Yashitha-Reddy/orthophoto/main/chinnipallempng_transparent.png';
+      // Check if the container was closed before page load
+      window.addEventListener("load", function () {
+        const searchContainer = document.getElementById("search-container");
 
-// Define the bounds for the image overlay (adjust these coordinates to the image's actual bounds)
-const imageBounds = [[17.9368, 83.1845], [17.9694, 83.2073]]; // Update with accurate latitude and longitude
+        if (sessionStorage.getItem("searchContainerClosed") === "true") {
+          searchContainer.style.display = "none"; // Ensure it stays hidden after reload
+          sessionStorage.removeItem("searchContainerClosed"); // Clear the flag
+        }
+      });
 
-// Initialize the orthoLayer variable
-let orthoLayer = null;
+      // Toggle the search box visibility
+      document
+        .getElementById("search-toggle")
+        .addEventListener("click", function () {
+          const searchContainer = document.getElementById("search-container");
+          if (
+            searchContainer.style.display === "none" ||
+            searchContainer.style.display === ""
+          ) {
+            searchContainer.style.display = "block";
+          } else {
+            searchContainer.style.display = "none";
+          }
+        });
 
-function addOrthoLayer() {
-    if (!orthoLayer) {
-        console.log("Adding ortho layer...");
+      // for the prediction
+      document
+        .getElementById("minimize-btn-predict")
+        .addEventListener("click", function () {
+          const predictContainer = document.getElementById("predict-container");
+          if (predictContainer.style.display === "none") {
+            predictContainer.style.display = "block";
+          } else {
+            predictContainer.style.display = "none";
+          }
+        });
 
-        // Create an image overlay using the ortho image
-        orthoLayer = L.imageOverlay(orthoImageUrl, imageBounds, {
+      // Exit button functionality (Close and Reload with delay)
+      document
+        .getElementById("exit-btn-predict")
+        .addEventListener("click", function () {
+          const predictContainer = document.getElementById("predict-container");
+
+          // Hide the predict container first
+          predictContainer.style.display = "none";
+
+          // Set a flag in sessionStorage to track that the container is closed
+          sessionStorage.setItem("predictContainerClosed", "true");
+
+          // Reload the page after a small delay (100ms) to ensure the hiding happens first
+          setTimeout(function () {
+            location.reload(); // Reload the page
+          }, 100); // 100 milliseconds = 0.1 second
+        });
+
+      // Check if the container was closed before page load
+      window.addEventListener("load", function () {
+        const predictContainer = document.getElementById("predict-container");
+
+        if (sessionStorage.getItem("predictContainerClosed") === "true") {
+          predictContainer.style.display = "none"; // Ensure it stays hidden after reload
+          sessionStorage.removeItem("predictContainerClosed"); // Clear the flag
+        }
+      });
+
+      // Toggle the predict box visibility
+      document
+        .getElementById("predict-toggle")
+        .addEventListener("click", function () {
+          const predictContainer = document.getElementById("predict-container");
+          if (
+            predictContainer.style.display === "none" ||
+            predictContainer.style.display === ""
+          ) {
+            predictContainer.style.display = "block";
+          } else {
+            predictContainer.style.display = "none";
+          }
+        });
+
+      // Define the WMS service URL for the GeoServer running on your EC2 instance
+
+      // Define the image URL for the ortho image
+      const orthoImageUrl =
+        "https://raw.githubusercontent.com/Yashitha-Reddy/orthophoto/main/chinnipallempng_transparent.png";
+
+      // Define the bounds for the image overlay (adjust these coordinates to the image's actual bounds)
+      const imageBounds = [
+        [17.9368, 83.1845],
+        [17.9694, 83.2073],
+      ]; // Update with accurate latitude and longitude
+
+      // Initialize the orthoLayer variable
+      let orthoLayer = null;
+
+      function addOrthoLayer() {
+        if (!orthoLayer) {
+          console.log("Adding ortho layer...");
+
+          // Create an image overlay using the ortho image
+          orthoLayer = L.imageOverlay(orthoImageUrl, imageBounds, {
             opacity: 1, // Adjust transparency if needed
             attribution: "Ortho Image © GeoServer",
+          });
+
+          orthoLayer.addTo(map); // Add the layer to the map
+          console.log("Ortho layer added!");
+        } else {
+          console.log("Ortho layer already exists.");
+        }
+      }
+
+      function removeOrthoLayer() {
+        if (orthoLayer) {
+          map.removeLayer(orthoLayer); // Remove the ortho layer
+          orthoLayer = null;
+          console.log("Ortho layer removed.");
+        }
+      }
+
+      // Toggle ortho layer visibility on checkbox change
+      document
+        .getElementById("toggle-ortho-layer")
+        .addEventListener("change", function () {
+          if (this.checked) {
+            addOrthoLayer();
+          } else {
+            removeOrthoLayer();
+          }
         });
-
-        orthoLayer.addTo(map); // Add the layer to the map
-        console.log("Ortho layer added!");
-    } else {
-        console.log("Ortho layer already exists.");
-    }
-}
-
-function removeOrthoLayer() {
-    if (orthoLayer) {
-        map.removeLayer(orthoLayer); // Remove the ortho layer
-        orthoLayer = null;
-        console.log("Ortho layer removed.");
-    }
-}
-
-// Toggle ortho layer visibility on checkbox change
-document.getElementById('toggle-ortho-layer').addEventListener('change', function() {
-    if (this.checked) {
-        addOrthoLayer();
-    } else {
-        removeOrthoLayer();
-    }
-});
-
-
-
-
     </script>
-</body>
+  </body>
 </html>
-
-
-
-
