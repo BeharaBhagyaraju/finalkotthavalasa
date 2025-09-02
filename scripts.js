@@ -842,6 +842,7 @@ function populateLandDropdown(owner) {
       // ✅ Continue with prediction chart
       selectedLand = {
         name: `Hissa ${selectedFeature.properties.Hissa_No}`,
+        area: selectedFeature.properties.RoR_AreaAC,
         predictions: Object.fromEntries(
           selectedFeature.properties.yearly_data.map((y) => [
             y.year,
@@ -881,19 +882,158 @@ function renderPredictionChart(land) {
   const years = Object.keys(land.predictions);
   const prices = Object.values(land.predictions);
 
+  // --- Catmull-Rom Spline Interpolation for smooth curve ---
+  function interpolate(points, numPoints = 20) {
+    let result = [];
+    for (let i = 0; i < points.length - 1; i++) {
+      let p0 = points[i === 0 ? i : i - 1];
+      let p1 = points[i];
+      let p2 = points[i + 1];
+      let p3 = points[i + 2 < points.length ? i + 2 : i + 1];
+
+      for (let t = 0; t < 1; t += 1 / numPoints) {
+        let tt = t * t;
+        let ttt = tt * t;
+
+        let q1 = -ttt + 2 * tt - t;
+        let q2 = 3 * ttt - 5 * tt + 2;
+        let q3 = -3 * ttt + 4 * tt + t;
+        let q4 = ttt - tt;
+
+        let x = 0.5 * (p0[0] * q1 + p1[0] * q2 + p2[0] * q3 + p3[0] * q4);
+        let y = 0.5 * (p0[1] * q1 + p1[1] * q2 + p2[1] * q3 + p3[1] * q4);
+
+        result.push({ x, y });
+      }
+    }
+    return result;
+  }
+
+  // Prepare raw points
+  const rawPoints = years.map((year, i) => [i, prices[i]]);
+  const smoothPoints = interpolate(rawPoints, 20);
+
+  // Map to chart.js format
+  const smoothData = smoothPoints.map((p) => ({
+    x: years[Math.round(p.x)] || years[years.length - 1],
+    y: p.y,
+  }));
+
+  // --- Find sudden max hike & drop between consecutive years ---
+  let maxHikeVal = -Infinity;
+  let maxDropVal = Infinity;
+  let maxHikeYear = "";
+  let maxDropYear = "";
+
+  for (let i = 0; i < prices.length - 1; i++) {
+    let change = prices[i + 1] - prices[i];
+    if (change > maxHikeVal) {
+      maxHikeVal = change;
+      maxHikeYear = years[i] + " → " + years[i + 1];
+    }
+    if (change < maxDropVal) {
+      maxDropVal = change;
+      maxDropYear = years[i] + " → " + years[i + 1];
+    }
+  }
+
+  // Labels with 2 decimal places
+  let maxHikeLabel = maxHikeVal.toFixed(2);
+  let maxDropLabel = maxDropVal.toFixed(2);
+
+  // --- Register annotation plugin ---
+  Chart.register(window["chartjs-plugin-annotation"]);
+
   chartInstance = new Chart(ctx, {
-    type: "bar",
     data: {
       labels: years,
       datasets: [
         {
+          type: "bar",
           label: land.name + " Predictions",
           data: prices,
+          backgroundColor: "rgba(75, 192, 192, 0.5)",
+          borderColor: "rgba(75, 192, 192, 1)",
+          borderWidth: 1,
+        },
+        {
+          type: "line",
+          label: "Best Fit Curve",
+          data: smoothData,
+          borderColor: "rgba(255, 99, 132, 1)",
+          borderWidth: 2,
+          fill: false,
+          tension: 0.4,
+          pointRadius: 3, // 🔹 smaller visible points
+          pointHoverRadius: 6, // enlarge on hover
+          pointBackgroundColor: "rgba(255, 99, 132, 1)",
+          parsing: false, // interpret {x,y} directly
         },
       ],
     },
     options: {
       responsive: true,
+      plugins: {
+        tooltip: {
+          callbacks: {
+            label: function (context) {
+              let year = context.raw.x ?? context.label;
+              let value = context.raw.y ?? context.raw;
+              return "Year: " + year + ", ₹" + Number(value).toFixed(2);
+            },
+          },
+        },
+        legend: {
+          display: true,
+        },
+        annotation: {
+          annotations: {
+            maxHike: {
+              type: "point",
+              xValue: years[years.indexOf(maxHikeYear.split(" → ")[1])],
+              yValue: prices[years.indexOf(maxHikeYear.split(" → ")[1])],
+              backgroundColor: "green",
+              radius: 6,
+              label: {
+                content: "Max Hike (" + maxHikeYear + "): ₹" + maxHikeLabel,
+                enabled: true,
+                position: "top",
+              },
+            },
+            maxDrop: {
+              type: "point",
+              xValue: years[years.indexOf(maxDropYear.split(" → ")[1])],
+              yValue: prices[years.indexOf(maxDropYear.split(" → ")[1])],
+              backgroundColor: "red",
+              radius: 6,
+              label: {
+                content: "Max Drop (" + maxDropYear + "): ₹" + maxDropLabel,
+                enabled: true,
+                position: "bottom",
+              },
+            },
+          },
+        },
+      },
+      scales: {
+        x: {
+          title: {
+            display: true,
+            text: "Years",
+          },
+        },
+        y: {
+          title: {
+            display: true,
+            text: "Cost per sq m",
+          },
+          ticks: {
+            callback: function (value) {
+              return "₹" + Number(value).toFixed(2);
+            },
+          },
+        },
+      },
       onClick: (e, elements) => {
         if (elements.length > 0) {
           const index = elements[0].index;
@@ -905,6 +1045,7 @@ function renderPredictionChart(land) {
     },
   });
 }
+
 
 function showComparisonTable(land, year, price) {
   // Remove old table if exists
@@ -923,15 +1064,19 @@ function showComparisonTable(land, year, price) {
   table.appendChild(header);
 
   const row2025 = document.createElement("tr");
-  row2025.innerHTML = `<td>2025</td><td>${(
-    4096.891 * land.predictions[2025]
+  row2025.innerHTML = `<td>1975</td><td>₹${(
+    4046.86 *
+    land.area *
+    land.predictions[1975]
   ).toFixed(2)}</td>`;
   table.appendChild(row2025);
 
   const rowSelected = document.createElement("tr");
-  rowSelected.innerHTML = `<td>${year}</td><td>${(4096.891 * price).toFixed(
-    2
-  )}</td>`;
+  rowSelected.innerHTML = `<td>${year}</td><td>₹${(
+    4046.86 *
+    land.area *
+    price
+  ).toFixed(2)}</td>`;
   table.appendChild(rowSelected);
 
   container.appendChild(table);
@@ -1167,7 +1312,6 @@ function filterByOwners(ownersArray) {
   const selectedOwnerFeatures = hissaGeoJsonData.features.filter((feature) =>
     ownersArray.includes(feature.properties.Owner)
   );
-
   // Create a GeoJSON layer with popups and different colors for each owner
   filteredLayer = L.geoJSON(selectedOwnerFeatures, {
     style: function (feature) {
