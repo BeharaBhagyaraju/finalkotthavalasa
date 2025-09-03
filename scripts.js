@@ -779,43 +779,45 @@ function displayPredictOwnerSummaryTable(filteredFeatures) {
 
   ownerSummaryContainer.innerHTML = ""; // Clear old rows
 
+  if (filteredFeatures.length === 0) return;
+
+  // ✅ Show Owner name once
+  const owner = filteredFeatures[0].properties.Owner || "N/A";
+  let ownerRow = document.createElement("tr");
+  ownerRow.innerHTML = `<td>Owner Name</td><td>${owner}</td>`;
+  ownerSummaryContainer.appendChild(ownerRow);
+
+  // ✅ Add header row for clarity
+  let headerRow = document.createElement("tr");
+  headerRow.innerHTML = `<th>Hissa No</th><th>Area (Acres)</th>`;
+  ownerSummaryContainer.appendChild(headerRow);
+
+  // ✅ Show all selected lands
   filteredFeatures.forEach((feature) => {
-    const owner = feature.properties.Owner || "N/A";
     const hissaNo = feature.properties.Hissa_No || "N/A";
     const area = parseFloat(feature.properties.RoR_AreaAC) || 0;
 
-    // Add Owner Name row
-    let ownerRow = document.createElement("tr");
-    ownerRow.innerHTML = `<td>Owner Name</td><td>${owner}</td>`;
-    ownerSummaryContainer.appendChild(ownerRow);
-
-    // Add Hissa No row
-    let hissaRow = document.createElement("tr");
-    hissaRow.innerHTML = `<td>Hissa No</td><td>${hissaNo}</td>`;
-    ownerSummaryContainer.appendChild(hissaRow);
-
-    // Add Area row
-    let areaRow = document.createElement("tr");
-    areaRow.innerHTML = `<td>Area</td><td>${area.toFixed(2)} Acres</td>`;
-    ownerSummaryContainer.appendChild(areaRow);
+    let landRow = document.createElement("tr");
+    landRow.innerHTML = `<td>${hissaNo}</td><td>${area.toFixed(2)}</td>`;
+    ownerSummaryContainer.appendChild(landRow);
   });
 }
+
 
 function populateLandDropdown(owner) {
   const container = document.getElementById("predictAreaDropdownContainer");
 
-  // Clear old land dropdown if exists
+  // Clear old dropdown/checkbox container if exists
   const old = document.getElementById("landDropdown");
   if (old) old.remove();
 
-  const landSelect = document.createElement("select");
-  landSelect.id = "landDropdown";
+  const oldBox = document.getElementById("landCheckboxContainer");
+  if (oldBox) oldBox.remove();
 
-  const defaultOption = document.createElement("option");
-  defaultOption.textContent = "Select Land";
-  defaultOption.disabled = true;
-  defaultOption.selected = true;
-  landSelect.appendChild(defaultOption);
+  // Create a container for checkboxes
+  const checkboxContainer = document.createElement("div");
+  checkboxContainer.id = "landCheckboxContainer";
+  checkboxContainer.style.marginTop = "10px";
 
   // Find all lands for this owner
   const lands = geojsonData.features.filter(
@@ -823,64 +825,71 @@ function populateLandDropdown(owner) {
   );
 
   lands.forEach((f) => {
-    const option = document.createElement("option");
-    option.value = f.properties.Hissa_No; // unique ID
-    option.textContent = `Hissa ${f.properties.Hissa_No}`;
-    landSelect.appendChild(option);
-  });
+    const label = document.createElement("label");
+    label.style.display = "block"; // each checkbox on new line
 
-  // When land is selected
-  landSelect.addEventListener("change", () => {
-    const selectedFeature = lands.find(
-      (f) => f.properties.Hissa_No === landSelect.value
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.value = f.properties.Hissa_No;
+
+    label.appendChild(checkbox);
+    label.appendChild(
+      document.createTextNode(` Hissa ${f.properties.Hissa_No}`)
     );
 
-    if (selectedFeature) {
-      // ✅ Show summary table only for this land
-      displayPredictOwnerSummaryTable([selectedFeature]);
+    checkbox.addEventListener("change", () => {
+      const selectedFeatures = lands.filter((land) => {
+        const cb = checkboxContainer.querySelector(
+          `input[value="${land.properties.Hissa_No}"]`
+        );
+        return cb && cb.checked;
+      });
 
-      // ✅ Continue with prediction chart
-      selectedLand = {
-        name: `Hissa ${selectedFeature.properties.Hissa_No}`,
-        area: selectedFeature.properties.RoR_AreaAC,
+      // ✅ Update summary table for selected lands
+      displayPredictOwnerSummaryTable(selectedFeatures);
+
+      // ✅ Update chart with all selected lands
+      const selectedLandsData = selectedFeatures.map((land) => ({
+        name: `Hissa ${land.properties.Hissa_No}`,
+        area: land.properties.RoR_AreaAC,
         predictions: Object.fromEntries(
-          selectedFeature.properties.yearly_data.map((y) => [
-            y.year,
-            y.rate_per_sq_m,
-          ])
+          land.properties.yearly_data.map((y) => [y.year, y.rate_per_sq_m])
         ),
-      };
+      }));
 
-      renderPredictionChart(selectedLand);
+      if (selectedLandsData.length > 0) {
+        renderPredictionChart(selectedLandsData); // <-- later we’ll modify this to handle multiple
+      }
 
+      // ✅ Highlight selected lands on map
       if (highlightedLandLayer) {
         map.removeLayer(highlightedLandLayer);
       }
 
-      highlightedLandLayer = L.geoJSON(selectedFeature, {
+      highlightedLandLayer = L.geoJSON(selectedFeatures, {
         style: {
-          color: "#00ff40ff", // border color
+          color: "#0ee6e6ff", // border color
           weight: 3,
           opacity: 0.9,
-          fillColor: "#FFD580", // fill color
+          fillColor: "#0fe2e9ff", // fill color
           fillOpacity: 0.4,
         },
       }).addTo(map);
 
-      // Zoom to the land
-      map.fitBounds(highlightedLandLayer.getBounds());
-    }
+      if (selectedFeatures.length > 0) {
+        map.fitBounds(highlightedLandLayer.getBounds());
+      }
+    });
+
+    checkboxContainer.appendChild(label);
   });
 
-  container.appendChild(landSelect);
+  container.appendChild(checkboxContainer);
 }
 
-function renderPredictionChart(land) {
+function renderPredictionChart(lands) {
   const ctx = document.getElementById("predictOwnerChart").getContext("2d");
   if (chartInstance) chartInstance.destroy();
-
-  const years = Object.keys(land.predictions);
-  const prices = Object.values(land.predictions);
 
   // --- Catmull-Rom Spline Interpolation for smooth curve ---
   function interpolate(points, numPoints = 20) {
@@ -909,67 +918,60 @@ function renderPredictionChart(land) {
     return result;
   }
 
-  // Prepare raw points
-  const rawPoints = years.map((year, i) => [i, prices[i]]);
-  const smoothPoints = interpolate(rawPoints, 20);
+  // --- Prepare datasets ---
+  let datasets = [];
+  const colors = [
+    "rgba(75,192,192,0.5)",
+    "rgba(255,99,132,0.5)",
+    "rgba(54,162,235,0.5)",
+    "rgba(255,206,86,0.5)",
+    "rgba(153,102,255,0.5)",
+    "rgba(255,159,64,0.5)",
+  ];
 
-  // Map to chart.js format
-  const smoothData = smoothPoints.map((p) => ({
-    x: years[Math.round(p.x)] || years[years.length - 1],
-    y: p.y,
-  }));
+  lands.forEach((land, idx) => {
+    const years = Object.keys(land.predictions);
+    const prices = Object.values(land.predictions);
 
-  // --- Find sudden max hike & drop between consecutive years ---
-  let maxHikeVal = -Infinity;
-  let maxDropVal = Infinity;
-  let maxHikeYear = "";
-  let maxDropYear = "";
+    // raw + smooth points
+    const rawPoints = years.map((year, i) => [i, prices[i]]);
+    const smoothPoints = interpolate(rawPoints, 20);
+    const smoothData = smoothPoints.map((p) => ({
+      x: years[Math.round(p.x)] || years[years.length - 1],
+      y: p.y,
+    }));
 
-  for (let i = 0; i < prices.length - 1; i++) {
-    let change = prices[i + 1] - prices[i];
-    if (change > maxHikeVal) {
-      maxHikeVal = change;
-      maxHikeYear = years[i] + " → " + years[i + 1];
-    }
-    if (change < maxDropVal) {
-      maxDropVal = change;
-      maxDropYear = years[i] + " → " + years[i + 1];
-    }
-  }
+    // push bar dataset
+    datasets.push({
+      type: "bar",
+      label: `${land.name} Predictions`,
+      data: prices,
+      backgroundColor: colors[idx % colors.length],
+      borderColor: colors[idx % colors.length].replace("0.5", "1"),
+      borderWidth: 1,
+    });
 
-  // Labels with 2 decimal places
-  let maxHikeLabel = maxHikeVal.toFixed(2);
-  let maxDropLabel = maxDropVal.toFixed(2);
+    // push line dataset
+    datasets.push({
+      type: "line",
+      label: `${land.name} Curve`,
+      data: smoothData,
+      borderColor: colors[idx % colors.length].replace("0.5", "1"),
+      borderWidth: 2,
+      fill: false,
+      tension: 0.4,
+      pointRadius: 2,
+      pointHoverRadius: 5,
+      pointBackgroundColor: colors[idx % colors.length].replace("0.5", "1"),
+      parsing: false,
+    });
+  });
 
-  // --- Register annotation plugin ---
-  Chart.register(window["chartjs-plugin-annotation"]);
-
+  // --- Chart Instance ---
   chartInstance = new Chart(ctx, {
     data: {
-      labels: years,
-      datasets: [
-        {
-          type: "bar",
-          label: land.name + " Predictions",
-          data: prices,
-          backgroundColor: "rgba(75, 192, 192, 0.5)",
-          borderColor: "rgba(75, 192, 192, 1)",
-          borderWidth: 1,
-        },
-        {
-          type: "line",
-          label: "Best Fit Curve",
-          data: smoothData,
-          borderColor: "rgba(255, 99, 132, 1)",
-          borderWidth: 2,
-          fill: false,
-          tension: 0.4,
-          pointRadius: 3, // 🔹 smaller visible points
-          pointHoverRadius: 6, // enlarge on hover
-          pointBackgroundColor: "rgba(255, 99, 132, 1)",
-          parsing: false, // interpret {x,y} directly
-        },
-      ],
+      labels: Object.keys(lands[0].predictions), // assume all lands have same years
+      datasets: datasets,
     },
     options: {
       responsive: true,
@@ -983,50 +985,14 @@ function renderPredictionChart(land) {
             },
           },
         },
-        legend: {
-          display: true,
-        },
-        annotation: {
-          annotations: {
-            maxHike: {
-              type: "point",
-              xValue: years[years.indexOf(maxHikeYear.split(" → ")[1])],
-              yValue: prices[years.indexOf(maxHikeYear.split(" → ")[1])],
-              backgroundColor: "green",
-              radius: 6,
-              label: {
-                content: "Max Hike (" + maxHikeYear + "): ₹" + maxHikeLabel,
-                enabled: true,
-                position: "top",
-              },
-            },
-            maxDrop: {
-              type: "point",
-              xValue: years[years.indexOf(maxDropYear.split(" → ")[1])],
-              yValue: prices[years.indexOf(maxDropYear.split(" → ")[1])],
-              backgroundColor: "red",
-              radius: 6,
-              label: {
-                content: "Max Drop (" + maxDropYear + "): ₹" + maxDropLabel,
-                enabled: true,
-                position: "bottom",
-              },
-            },
-          },
-        },
+        legend: { display: true },
       },
       scales: {
         x: {
-          title: {
-            display: true,
-            text: "Years",
-          },
+          title: { display: true, text: "Years" },
         },
         y: {
-          title: {
-            display: true,
-            text: "Cost per sq m",
-          },
+          title: { display: true, text: "Cost per sq m" },
           ticks: {
             callback: function (value) {
               return "₹" + Number(value).toFixed(2);
@@ -1034,17 +1000,10 @@ function renderPredictionChart(land) {
           },
         },
       },
-      onClick: (e, elements) => {
-        if (elements.length > 0) {
-          const index = elements[0].index;
-          const year = years[index];
-          const price = prices[index];
-          showComparisonTable(land, year, price);
-        }
-      },
     },
   });
 }
+
 
 
 function showComparisonTable(land, year, price) {
