@@ -654,6 +654,7 @@ let nearbyOwnerLayers = [];
 
 // Global array to keep track of permanently highlighted layers
 let highlightedNearbyOwnerLayers = [];
+let landColorMap = {}; // maps Hissa name -> color
 
 let geojsonData = null;
 
@@ -803,21 +804,23 @@ function displayPredictOwnerSummaryTable(filteredFeatures) {
   });
 }
 
-
 function populateLandDropdown(owner) {
   const container = document.getElementById("predictAreaDropdownContainer");
 
-  // Clear old dropdown/checkbox container if exists
+  // Clear old elements
   const old = document.getElementById("landDropdown");
   if (old) old.remove();
 
   const oldBox = document.getElementById("landCheckboxContainer");
   if (oldBox) oldBox.remove();
 
-  // Create a container for checkboxes
+  // ✅ Create scrollable container for checkboxes
   const checkboxContainer = document.createElement("div");
   checkboxContainer.id = "landCheckboxContainer";
-  checkboxContainer.style.marginTop = "10px";
+  checkboxContainer.style.maxHeight = "150px";
+  checkboxContainer.style.overflowY = "auto";
+  checkboxContainer.style.border = "1px solid #ccc";
+  checkboxContainer.style.padding = "5px";
 
   // Find all lands for this owner
   const lands = geojsonData.features.filter(
@@ -826,7 +829,7 @@ function populateLandDropdown(owner) {
 
   lands.forEach((f) => {
     const label = document.createElement("label");
-    label.style.display = "block"; // each checkbox on new line
+    label.style.display = "block";
 
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
@@ -836,7 +839,9 @@ function populateLandDropdown(owner) {
     label.appendChild(
       document.createTextNode(` Hissa ${f.properties.Hissa_No}`)
     );
+    checkboxContainer.appendChild(label);
 
+    // ✅ On checkbox toggle → update chart + summary dynamically
     checkbox.addEventListener("change", () => {
       const selectedFeatures = lands.filter((land) => {
         const cb = checkboxContainer.querySelector(
@@ -845,168 +850,136 @@ function populateLandDropdown(owner) {
         return cb && cb.checked;
       });
 
-      // ✅ Update summary table for selected lands
-      displayPredictOwnerSummaryTable(selectedFeatures);
-
-      // ✅ Update chart with all selected lands
-      const selectedLandsData = selectedFeatures.map((land) => ({
-        name: `Hissa ${land.properties.Hissa_No}`,
-        area: land.properties.RoR_AreaAC,
-        predictions: Object.fromEntries(
-          land.properties.yearly_data.map((y) => [y.year, y.rate_per_sq_m])
-        ),
-      }));
-
-      if (selectedLandsData.length > 0) {
-        renderPredictionChart(selectedLandsData); // <-- later we’ll modify this to handle multiple
-      }
-
-      // ✅ Highlight selected lands on map
-      if (highlightedLandLayer) {
-        map.removeLayer(highlightedLandLayer);
-      }
-
-      highlightedLandLayer = L.geoJSON(selectedFeatures, {
-        style: {
-          color: "#0ee6e6ff", // border color
-          weight: 3,
-          opacity: 0.9,
-          fillColor: "#0fe2e9ff", // fill color
-          fillOpacity: 0.4,
-        },
-      }).addTo(map);
-
       if (selectedFeatures.length > 0) {
+        displayPredictOwnerSummaryTable(selectedFeatures);
+
+        const selectedLands = selectedFeatures.map((sf) => ({
+          name: `Hissa ${sf.properties.Hissa_No}`,
+          area: sf.properties.RoR_AreaAC,
+          predictions: Object.fromEntries(
+            sf.properties.yearly_data.map((y) => [y.year, y.rate_per_sq_m])
+          ),
+        }));
+
+        // ✅ Render chart (updates global landColorMap)
+        const colorMap = renderPredictionChart(selectedLands);
+
+        if (highlightedLandLayer) map.removeLayer(highlightedLandLayer);
+
+        highlightedLandLayer = L.geoJSON(selectedFeatures, {
+          style: (feature) => {
+            const hissaName = `Hissa ${feature.properties.Hissa_No}`;
+            return {
+              color: colorMap[hissaName] || "#0ee6e6", // ✅ Match chart color
+              weight: 3,
+              opacity: 0.9,
+              fillColor: colorMap[hissaName] || "#0fe2e9", // ✅ Match chart color
+              fillOpacity: 0.4,
+            };
+          },
+        }).addTo(map);
+
         map.fitBounds(highlightedLandLayer.getBounds());
+      } else {
+        // Clear chart + table if nothing is selected
+        displayPredictOwnerSummaryTable([]);
+        if (chartInstance) chartInstance.destroy();
+        if (highlightedLandLayer) map.removeLayer(highlightedLandLayer);
       }
     });
-
-    checkboxContainer.appendChild(label);
   });
 
   container.appendChild(checkboxContainer);
 }
 
+function interpolate(t) {
+  const r = Math.floor(255 * t);
+  const g = Math.floor(200 * (1 - t));
+  const b = Math.floor(150 + 100 * t);
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+// 🎨 Chart rendering with color mapping
 function renderPredictionChart(lands) {
   const ctx = document.getElementById("predictOwnerChart").getContext("2d");
   if (chartInstance) chartInstance.destroy();
 
-  // --- Catmull-Rom Spline Interpolation for smooth curve ---
-  function interpolate(points, numPoints = 20) {
-    let result = [];
-    for (let i = 0; i < points.length - 1; i++) {
-      let p0 = points[i === 0 ? i : i - 1];
-      let p1 = points[i];
-      let p2 = points[i + 1];
-      let p3 = points[i + 2 < points.length ? i + 2 : i + 1];
-
-      for (let t = 0; t < 1; t += 1 / numPoints) {
-        let tt = t * t;
-        let ttt = tt * t;
-
-        let q1 = -ttt + 2 * tt - t;
-        let q2 = 3 * ttt - 5 * tt + 2;
-        let q3 = -3 * ttt + 4 * tt + t;
-        let q4 = ttt - tt;
-
-        let x = 0.5 * (p0[0] * q1 + p1[0] * q2 + p2[0] * q3 + p3[0] * q4);
-        let y = 0.5 * (p0[1] * q1 + p1[1] * q2 + p2[1] * q3 + p3[1] * q4);
-
-        result.push({ x, y });
-      }
-    }
-    return result;
-  }
-
-  // --- Prepare datasets ---
-  let datasets = [];
-  const colors = [
-    "rgba(75,192,192,0.5)",
-    "rgba(255,99,132,0.5)",
-    "rgba(54,162,235,0.5)",
-    "rgba(255,206,86,0.5)",
-    "rgba(153,102,255,0.5)",
-    "rgba(255,159,64,0.5)",
-  ];
+  const datasets = [];
+  const colorMap = {}; // ✅ Store colors per land
 
   lands.forEach((land, idx) => {
     const years = Object.keys(land.predictions);
-    const prices = Object.values(land.predictions);
+    const values = Object.values(land.predictions);
 
-    // raw + smooth points
-    const rawPoints = years.map((year, i) => [i, prices[i]]);
-    const smoothPoints = interpolate(rawPoints, 20);
-    const smoothData = smoothPoints.map((p) => ({
-      x: years[Math.round(p.x)] || years[years.length - 1],
-      y: p.y,
-    }));
+    // ✅ Generate a unique color
+    const color = interpolate(idx / (lands.length || 1));
+    colorMap[land.name] = color;
 
-    // push bar dataset
+    // Bar dataset
     datasets.push({
       type: "bar",
-      label: `${land.name} Predictions`,
-      data: prices,
-      backgroundColor: colors[idx % colors.length],
-      borderColor: colors[idx % colors.length].replace("0.5", "1"),
+      label: `${land.name} (Bar)`,
+      data: values,
+      backgroundColor: color,
+      borderColor: color,
       borderWidth: 1,
     });
 
-    // push line dataset
+    // Line dataset
     datasets.push({
       type: "line",
-      label: `${land.name} Curve`,
-      data: smoothData,
-      borderColor: colors[idx % colors.length].replace("0.5", "1"),
+      label: `${land.name} (Line)`,
+      data: values,
+      borderColor: color,
       borderWidth: 2,
+      tension: 0.3,
       fill: false,
-      tension: 0.4,
-      pointRadius: 2,
-      pointHoverRadius: 5,
-      pointBackgroundColor: colors[idx % colors.length].replace("0.5", "1"),
-      parsing: false,
     });
   });
 
-  // --- Chart Instance ---
   chartInstance = new Chart(ctx, {
     data: {
-      labels: Object.keys(lands[0].predictions), // assume all lands have same years
+      labels: Object.keys(lands[0]?.predictions || {}),
       datasets: datasets,
     },
     options: {
       responsive: true,
       plugins: {
-        tooltip: {
-          callbacks: {
-            label: function (context) {
-              let year = context.raw.x ?? context.label;
-              let value = context.raw.y ?? context.raw;
-              return "Year: " + year + ", ₹" + Number(value).toFixed(2);
-            },
-          },
-        },
-        legend: { display: true },
+        legend: { display: false },
+        title: { display: true, text: "Land Value Prediction" },
       },
       scales: {
-        x: {
-          title: { display: true, text: "Years" },
-        },
-        y: {
-          title: { display: true, text: "Cost per sq m" },
-          ticks: {
-            callback: function (value) {
-              return "₹" + Number(value).toFixed(2);
-            },
-          },
-        },
+        x: { title: { display: true, text: "Year" } },
+        y: { title: { display: true, text: "Predicted Price (₹)" } },
+      },
+      onClick: (e, elements) => {
+        if (elements.length > 0) {
+          const chart = elements[0].element.$context.chart;
+          const index = elements[0].index;
+          const year = chart.data.labels[index];
+
+          // ✅ Collect prices for all lands
+          const results = lands.map((land) => {
+            return {
+              name: land.name,
+              year: year,
+              price: land.predictions[year],
+              area: land.area,
+              price1975: land.predictions[1975],
+            };
+          });
+
+          showComparisonTable(results);
+        }
       },
     },
   });
+
+  return colorMap;
 }
 
 
-
-function showComparisonTable(land, year, price) {
+function showComparisonTable(results) {
   // Remove old table if exists
   let oldTable = document.getElementById("predictionDetails");
   if (oldTable) oldTable.remove();
@@ -1019,30 +992,25 @@ function showComparisonTable(land, year, price) {
   table.style.marginTop = "15px";
 
   const header = document.createElement("tr");
-  header.innerHTML = "<th>Year</th><th>Price</th>";
+  header.innerHTML = "<th>Land</th><th>1975 Price (₹)</th><th>Selected Year</th><th>Price (₹)</th>";
   table.appendChild(header);
 
-  const row2025 = document.createElement("tr");
-  row2025.innerHTML = `<td>1975</td><td>₹${(
-    4046.86 *
-    land.area *
-    land.predictions[1975]
-  ).toFixed(2)}</td>`;
-  table.appendChild(row2025);
-
-  const rowSelected = document.createElement("tr");
-  rowSelected.innerHTML = `<td>${year}</td><td>₹${(
-    4046.86 *
-    land.area *
-    price
-  ).toFixed(2)}</td>`;
-  table.appendChild(rowSelected);
+  results.forEach((r) => {
+    let row = document.createElement("tr");
+    row.innerHTML = `
+      <td>${r.name}</td>
+      <td>₹${(4046.86 * r.area * r.price1975).toFixed(2)}</td>
+      <td>${r.year}</td>
+      <td>₹${(4046.86 * r.area * r.price).toFixed(2)}</td>
+    `;
+    table.appendChild(row);
+  });
 
   container.appendChild(table);
 }
 
 // --- Init ---
-populatePredictDropdown();
+//populatePredictDropdown();
 
 // Function to display the summary table of properties and the total area for the selected owner
 // Function to update the summary table for multiple owners with selected owner names
