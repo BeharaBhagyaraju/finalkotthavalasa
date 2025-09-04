@@ -658,7 +658,7 @@ let landColorMap = {}; // maps Hissa name -> color
 
 let geojsonData = null;
 
-fetch("prediction/Hissa_Map_with_RoadFocused_forecasts_new.geojson")
+fetch("prediction/final_updated_rates.geojson")
   .then((res) => res.json())
   .then((data) => {
     geojsonData = data;
