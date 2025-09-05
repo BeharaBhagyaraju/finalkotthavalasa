@@ -950,7 +950,7 @@ function renderPredictionChart(lands) {
       },
       scales: {
         x: { title: { display: true, text: "Year" } },
-        y: { title: { display: true, text: "Predicted Price (₹)" } },
+        y: { title: { display: true, text: "Predicted Price per sq m(₹)" } },
       },
       onClick: (e, elements) => {
         if (elements.length > 0) {

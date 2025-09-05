@@ -444,7 +444,9 @@
       <!-- this is the prediction data -->
 
       <!-- ............................................................................................................... -->
-      <button id="predict-toggle">₹ Predict the Cost of Land for the Next 25 Years</button>
+      <button id="predict-toggle">
+        ₹ Predict the Cost of Land for the Next 25 Years
+      </button>
       <div id="predict-container">
         <div class="predict-header">
           <h3>Select your property</h3>
@@ -468,21 +470,27 @@
         </table>
 
         <h3>Land Price Over the Years</h3>
+        <ul>
+          <li>
+            <h5 style="color: #4caf50">Based On Infra Score</h5>
+          </li>
+          <li>
+            <h5 style="color: #4caf50">Based On Distance From the Road</h5>
+          </li>
+        </ul>
         <canvas id="predictOwnerChart" width="200" height="200"></canvas>
-
       </div>
     </div>
 
     <!-- Leaflet JS -->
     <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
     <script src="https://unpkg.com/leaflet-measure/dist/leaflet-measure.js"></script>
-    
+
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Include Turf.js from CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Turf.js/6.5.0/turf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@1.4.0/dist/chartjs-plugin-annotation.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/regression"></script>
-
 
     <!-- External Script -->
     <script src="scripts.js"></script>
