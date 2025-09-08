@@ -773,7 +773,7 @@ function populatePredictDropdown() {
   updateSuggestions("");
 }
 
-function displayPredictOwnerSummaryTable(filteredFeatures) {
+function displayPredictOwnerSummaryTable(filteredFeatures, selectedYear = null) {
   const ownerSummaryContainer = document
     .getElementById("predictOwnerSummaryContainer")
     .querySelector("tbody");
@@ -788,21 +788,39 @@ function displayPredictOwnerSummaryTable(filteredFeatures) {
   ownerRow.innerHTML = `<td>Owner Name</td><td>${owner}</td>`;
   ownerSummaryContainer.appendChild(ownerRow);
 
-  // ✅ Add header row for clarity
+  // ✅ Add header row
   let headerRow = document.createElement("tr");
-  headerRow.innerHTML = `<th>Hissa No</th><th>Area (Acres)</th>`;
+  headerRow.innerHTML = `<th>Hissa No</th><th>Area(Acres), Dist_to_road(meters) , Infra_Score(0-1)</th>`;
   ownerSummaryContainer.appendChild(headerRow);
 
   // ✅ Show all selected lands
   filteredFeatures.forEach((feature) => {
     const hissaNo = feature.properties.Hissa_No || "N/A";
     const area = parseFloat(feature.properties.RoR_AreaAC) || 0;
+    const dist_to_road = parseFloat(feature.properties.dist_to_road) || 0;
+
+    let infra_score = 0;
+
+    if (selectedYear && feature.properties.yearly_data) {
+      // ✅ Pick infra score for clicked year
+      const yearly = feature.properties.yearly_data.find(
+        (y) => y.year == selectedYear
+      );
+      infra_score = yearly ? yearly.infra_score : 0;
+    } else if (feature.properties.yearly_data?.length > 0) {
+      // Default → latest year
+      const latestYear = feature.properties.yearly_data.at(-1);
+      infra_score = latestYear.infra_score || 0;
+    }
 
     let landRow = document.createElement("tr");
-    landRow.innerHTML = `<td>${hissaNo}</td><td>${area.toFixed(2)}</td>`;
+    landRow.innerHTML = `<td>${hissaNo}</td><td>${area.toFixed(
+      2
+    )} , ${dist_to_road.toFixed(2)} m , ${infra_score.toFixed(3)} </td>`;
     ownerSummaryContainer.appendChild(landRow);
   });
 }
+
 
 function populateLandDropdown(owner) {
   const container = document.getElementById("predictAreaDropdownContainer");
@@ -856,9 +874,15 @@ function populateLandDropdown(owner) {
         const selectedLands = selectedFeatures.map((sf) => ({
           name: `Hissa ${sf.properties.Hissa_No}`,
           area: sf.properties.RoR_AreaAC,
+          dist: sf.properties.dist_to_road, //changed here
+          infra: sf.properties.yearly_data.at(-1).infra_score, //changed here
           predictions: Object.fromEntries(
             sf.properties.yearly_data.map((y) => [y.year, y.rate_per_sq_m])
           ),
+          // infraScores: Object.fromEntries(
+          //   // ✅ add yearly infra scores
+          //   sf.properties.yearly_data.map((y) => [y.year, y.infra_score])
+          // ),
         }));
 
         // ✅ Render chart (updates global landColorMap)
@@ -966,6 +990,7 @@ function renderPredictionChart(lands) {
               price: land.predictions[year],
               area: land.area,
               price1975: land.predictions[1975],
+              infra: land.infraScores ? land.infraScores[year] : null,
             };
           });
 
@@ -977,7 +1002,6 @@ function renderPredictionChart(lands) {
 
   return colorMap;
 }
-
 
 function showComparisonTable(results) {
   // Remove old table if exists
@@ -992,7 +1016,8 @@ function showComparisonTable(results) {
   table.style.marginTop = "15px";
 
   const header = document.createElement("tr");
-  header.innerHTML = "<th>Land</th><th>1975 Price (₹)</th><th>Selected Year</th><th>Price (₹)</th>";
+  header.innerHTML =
+    "<th>Land</th><th>1975 Price (₹)</th><th>Selected Year</th><th>Price (₹)</th>";
   table.appendChild(header);
 
   results.forEach((r) => {
